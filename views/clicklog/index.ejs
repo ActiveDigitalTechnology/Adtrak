@@ -33,6 +33,9 @@
   <label>Converted
     <select name="converted"><option value="">Any</option><option value="1" <%= filter.converted === '1' ? 'selected' : '' %>>Yes</option><option value="0" <%= filter.converted === '0' ? 'selected' : '' %>>No</option></select>
   </label>
+  <label>Bot traffic
+    <select name="bot"><option value="">All</option><option value="1" <%= filter.bot === '1' ? 'selected' : '' %>>Bots only</option><option value="0" <%= filter.bot === '0' ? 'selected' : '' %>>Humans only</option></select>
+  </label>
   <button class="btn">Filter</button>
 </form>
 <%- include('../partials/daterange', { range, presets, extra: filter }) %>
@@ -40,7 +43,7 @@
 <table class="table">
   <thead><tr><th>Time</th><th>Click id</th><th>Campaign</th><th>Offer</th><th>External id</th><% for (const [k, label] of extraCols) { if (cols.includes(k)) { %><th><%= label %></th><% } } %><% for (const k of tKeys) { if (cols.includes(k)) { %><th><%= k %></th><% } } %><th>IP</th><th>Country</th><th class="num">Cost</th><th>Conv.</th><th class="num">Revenue</th></tr></thead>
   <tbody>
-  <% if (rows.length === 0) { %><tr><td colspan="<%= 10 + cols.length %>" class="muted">No clicks in this range.</td></tr><% } %>
+  <% if (rows.length === 0) { %><tr><td colspan="<%= 11 + cols.length %>" class="muted">No clicks in this range.</td></tr><% } %>
   <% for (const c of rows) { const camp = campaignMap.get(c.campaignId); const off = offerMap.get(c.offerId); %>
     <tr>
       <td class="muted" style="white-space:nowrap"><%= dt(c.createdAt) %></td>
@@ -53,6 +56,7 @@
       <% if (cols.includes('lastBrand')) { %><td><%= c.lastBrand || '' %></td><% } %>
       <% if (cols.includes('outclicks')) { %><td class="num"><%= c.outclicks || '' %></td><% } %>
       <% if (cols.includes('ua')) { %><td class="muted" title="<%= c.ua || '' %>" style="max-width:260px"><%= trunc(c.ua || '', 45) %></td><% } %>
+      <% if (cols.includes('bot')) { %><td><% if (c.bot) { %><span class="badge" title="<%= c.botType || 'bot' %>: <%= c.botReasons || '' %>">bot</span><% } else { %><span class="muted">—</span><% } %></td><% } %>
       <% for (const k of tKeys) { if (cols.includes(k)) { const v = tValue(c, k); %><td class="muted" title="<%= v %>"><%= trunc(v, 24) %></td><% } } %>
       <td><%= c.ip %></td>
       <td><%= c.country || '' %></td>

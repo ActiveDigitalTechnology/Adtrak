@@ -16,7 +16,8 @@ import { toObj } from '../db/adapter.js';
 import { getBus } from '../bus/index.js';
 import { getBundleByKey } from './campaigns.js';
 import { findByHost, requestHost, normalizeDomain } from './sites.js';
-import { readMappedParams, computeCost, isBot, str, adClick, qaTag, AD_CLICK_PARAMS } from './tracking.js';
+import { readMappedParams, computeCost, str, adClick, qaTag, AD_CLICK_PARAMS } from './tracking.js';
+import { detectBot } from '../lib/botdetect.js';
 export { adClick, AD_CLICK_PARAMS };
 import { fireForEvent } from './postbacks.js';
 import { recordConversion, BRANDCLICK_STATUS } from './conversions.js';
@@ -115,6 +116,7 @@ export async function handleSession(req, res) {
   const mapped = readMappedParams(req.query, source);
   const now = Date.now();
   const ua = str(req.get('user-agent'), 512);
+  const botInfo = detectBot(req);
   const click = {
     id: ulid(now),
     day: dayUTC(now),
@@ -135,7 +137,10 @@ export async function handleSession(req, res) {
     ua,
     referer: str(req.get('referer'), 1024),
     country: str(req.get('cloudfront-viewer-country') || req.get('x-country'), 2).toUpperCase(),
-    bot: isBot(ua),
+    bot: botInfo.isBot,
+    botConfidence: botInfo.confidence,
+    botType: botInfo.botType,
+    botReasons: botInfo.reasons.join(','),
     converted: false,
     convertedAt: null,
     revenue: 0,
@@ -147,7 +152,7 @@ export async function handleSession(req, res) {
 
   const { id, ...data } = click;
   getBus().publish({ type: 'click', id, clickId: id, data });
-  if (config.logClicks) logger.info({ msg: 'session', clickid: id, site: site.id, campaign: click.campaignKey, ad: click.adClickType, ip: click.ip });
+  if (config.logClicks) logger.info({ msg: 'session', clickid: id, site: site.id, campaign: click.campaignKey, ad: click.adClickType, ip: click.ip, bot: click.bot, botType: click.botType });
   fireForEvent('click', { click, campaign: campaign || {}, offer: offer || {}, source: source || {}, conversion: null }).catch((err) =>
     logger.error({ msg: 'click trigger failed', err: String(err) }),
   );

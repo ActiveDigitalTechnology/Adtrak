@@ -14,6 +14,7 @@ export const EXTRA_COLS = [
   ['lastBrand', 'Brand'],
   ['outclicks', 'Outclicks'],
   ['ua', 'User agent'],
+  ['bot', 'Bot flag'],
 ];
 const PICKABLE = [...EXTRA_COLS.map(([k]) => k), ...T_KEYS];
 
@@ -33,7 +34,12 @@ clicklogRouter.get('/', async (req, res) => {
     return res.redirect(`/clicklog${qs ? `?${qs}` : ''}`);
   }
   const range = parseRange({ ...req.query, preset: req.query.preset || (req.query.from || req.query.to ? '' : 'today') });
-  const filter = { campaignId: req.query.campaignId || '', siteId: req.query.siteId || '', converted: req.query.converted || '' };
+  const filter = {
+    campaignId: req.query.campaignId || '',
+    siteId: req.query.siteId || '',
+    converted: req.query.converted || '',
+    bot: req.query.bot || '', // '1' = bots only, '0' = humans only, '' = all
+  };
   const { rows, nextAfter } = await clicks.listClicks({ ...filter, from: range.from, to: range.to, after: req.query.after });
   res.render('clicklog/index', {
     title: 'Clicklog',

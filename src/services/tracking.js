@@ -8,6 +8,7 @@ import { getBundleByKey } from './campaigns.js';
 import { fireForEvent } from './postbacks.js';
 import { T_KEYS, tValue } from '../lib/tparams.js';
 import { findByHost } from './sites.js';
+import { detectBot, getBotFlag } from '../lib/botdetect.js';
 
 /** Weighted random pick among active offers with weight > 0. Returns null when none. */
 export function pickOffer(offers, rand = Math.random) {
@@ -133,6 +134,7 @@ export async function handleClick(req, res) {
 
   const mapped = readMappedParams(req.query, source);
   const now = Date.now();
+  const botInfo = detectBot(req);
   const click = {
     id: ulid(now),
     day: dayUTC(now),
@@ -151,6 +153,10 @@ export async function handleClick(req, res) {
     ua: str(req.get('user-agent'), 512),
     referer: str(req.get('referer'), 1024),
     country: str(req.get('cloudfront-viewer-country') || req.get('x-country'), 2).toUpperCase(),
+    bot: botInfo.isBot,
+    botConfidence: botInfo.confidence,
+    botType: botInfo.botType,
+    botReasons: botInfo.reasons.join(','),
     converted: false,
     convertedAt: null,
     revenue: 0,
@@ -170,16 +176,10 @@ export async function handleClick(req, res) {
 
   const { id, ...data } = click;
   getBus().publish({ type: 'click', id, clickId: id, data });
-  if (config.logClicks) logger.info({ msg: 'click', clickid: id, campaign: campaign.key, offer: offer.id, lander: lander?.id || '', ext: click.externalId, ip: click.ip });
+  if (config.logClicks) logger.info({ msg: 'click', clickid: id, campaign: campaign.key, offer: offer.id, lander: lander?.id || '', ext: click.externalId, ip: click.ip, bot: click.bot, botType: click.botType });
   fireForEvent('click', { click, campaign, offer, source, conversion: null }).catch((err) =>
     logger.error({ msg: 'click trigger failed', err: String(err) }),
   );
-}
-
-/** Minimal bot check for flagging (not blocking) website sessions. */
-const BOT_RE = /bot|crawl|spider|slurp|headless|lighthouse|pingdom|monitor|curl|wget|python-requests|httpclient|facebookexternalhit|preview/i;
-export function isBot(ua) {
-  return !ua || BOT_RE.test(ua);
 }
 
 export { str };
