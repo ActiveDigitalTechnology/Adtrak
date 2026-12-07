@@ -12,6 +12,13 @@
         </select>
         <% if (sourceList.length === 0) { %><span class="hint">No traffic sources yet. <a href="/sources/new">Create one</a>.</span><% } %>
       </label>
+      <label>Landing page (optional)
+        <select name="landerId">
+          <option value="">— none (direct to offer) —</option>
+          <% for (const l of landerList) { %><option value="<%= l.id %>" <%= item.landerId === l.id ? 'selected' : '' %>><%= l.name %></option><% } %>
+        </select>
+        <span class="hint">When set, visitors land here first with tracking params (se, t1…t20). Your lander should pass these to offer links.</span>
+      </label>
       <label>Status
         <select name="status"><% for (const s of statuses) { %><option value="<%= s %>" <%= item.status === s ? 'selected' : '' %>><%= s %></option><% } %></select>
       </label>

@@ -1,0 +1,43 @@
+<%- include('../partials/head', { title }) %>
+<div class="page-head">
+  <h1><%= item.name %> <span class="badge badge-<%= item.status %>"><%= item.status %></span></h1>
+  <div>
+    <% if (user.role === 'admin') { %><a class="btn btn-primary" href="/landers/<%= item.id %>/edit">Edit</a><% } %>
+    <a class="btn" href="/landers">Back to list</a>
+  </div>
+</div>
+
+<div class="card">
+  <dl class="kv">
+    <dt>URL</dt><dd><a href="<%= item.url %>" target="_blank" rel="noopener"><%= item.url %></a></dd>
+    <dt>Status</dt><dd><span class="badge badge-<%= item.status %>"><%= item.status %></span></dd>
+    <dt>Created</dt><dd><%= dt(item.createdAt) %></dd>
+    <dt>Updated</dt><dd><%= dt(item.updatedAt) %></dd>
+  </dl>
+  <% if (item.notes) { %>
+  <div style="margin-top:12px">
+    <strong>Notes</strong>
+    <pre class="notes"><%= item.notes %></pre>
+  </div>
+  <% } %>
+</div>
+
+<h2 style="margin-top:24px">Usage</h2>
+<p class="muted">Use this landing page in a campaign by selecting it in the campaign editor. When a visitor clicks the campaign link, they will be sent to this landing page with tracking parameters appended (clickid, t1...t20, etc.). Your landing page should capture these parameters and include them in links to the offer.</p>
+
+<div class="card" style="margin-top:16px">
+  <h3>Tracking parameters appended to the lander URL</h3>
+  <table class="table">
+    <thead><tr><th>Parameter</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>se</code></td><td>AdLex click id (ULID) — use this in offer links back to AdLex</td></tr>
+      <tr><td><code>clickid</code></td><td>Alias for <code>se</code></td></tr>
+      <tr><td><code>t1</code> … <code>t20</code></td><td>Custom traffic source parameters</td></tr>
+      <tr><td><code>gclid</code>, <code>msclkid</code>, <code>fbclid</code>, <code>wbraid</code>, <code>gbraid</code></td><td>Ad platform click ids (when present)</td></tr>
+      <tr><td><code>ad_click_id</code>, <code>ad_click_type</code></td><td>Generic ad click id and type</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">Example offer link on your landing page: <code>https://network.example/offer?sub1={se}&sub2={t1}&sub3={gclid}</code></p>
+</div>
+
+<%- include('../partials/foot') %>

@@ -5,6 +5,7 @@ import { TtlCache } from '../lib/cache.js';
 import { shortKey, randomToken } from '../lib/ids.js';
 import { config } from '../config.js';
 import { normalizeSourceParams } from '../lib/tparams.js';
+import * as landers from './landers.js';
 
 const col = () => getDb().collection('campaigns');
 export const STATUSES = ['active', 'paused', 'archived'];
@@ -34,7 +35,7 @@ export async function getByKey(key) {
   return qs.empty ? null : toObj(qs.docs[0]);
 }
 
-/** Campaign + source + resolved offers, cached for the click hot path. */
+/** Campaign + source + resolved offers + lander, cached for the click hot path. */
 export async function getBundleByKey(key) {
   const hit = bundles.get(key);
   if (hit !== undefined) return hit;
@@ -48,7 +49,8 @@ export async function getBundleByKey(key) {
     const offer = toObj(await db.collection('offers').doc(entry.offerId).get());
     if (offer) offers.push({ ...offer, weight: Number(entry.weight) || 0 });
   }
-  return bundles.set(key, { campaign, source, offers });
+  const lander = campaign.landerId ? toObj(await db.collection('landers').doc(campaign.landerId).get()) : null;
+  return bundles.set(key, { campaign, source, offers, lander });
 }
 
 /** Parse repeated offerId/weight form fields into [{offerId, weight}]. */
@@ -70,6 +72,7 @@ function fromBody(body) {
   return {
     name: String(body.name || '').trim(),
     sourceId: String(body.sourceId || ''),
+    landerId: String(body.landerId || '').trim() || null,
     offers: offersFromBody(body),
     costPerClick: Math.max(0, Number(body.costPerClick) || 0),
     fallbackUrl: String(body.fallbackUrl || '').trim(),
@@ -82,6 +85,9 @@ async function validate(data) {
   if (!data.name || data.name.length > 80) throw new HttpError(400, 'Name is required (max 80 chars)');
   if (!data.sourceId || !(await getDb().collection('sources').doc(data.sourceId).get()).exists) {
     throw new HttpError(400, 'Traffic source is required');
+  }
+  if (data.landerId && !(await getDb().collection('landers').doc(data.landerId).get()).exists) {
+    throw new HttpError(400, 'Unknown landing page selected');
   }
   if (data.offers.length === 0) throw new HttpError(400, 'Add at least one offer');
   for (const o of data.offers) {

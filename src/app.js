@@ -23,6 +23,7 @@ import { sitesRouter } from './routes/sites.js';
 import { exportsRouter } from './routes/exports.js';
 import { qaRouter } from './routes/qa.js';
 import { integrationRouter } from './routes/integration.js';
+import { landersRouter } from './routes/landers.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -30,6 +31,7 @@ const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const NAV = [
   ['/reports', 'Reports'],
   ['/campaigns', 'Campaigns'],
+  ['/landers', 'Landing pages'],
   ['/offers', 'Offers'],
   ['/sources', 'Traffic sources'],
   ['/sites', 'Sites'],
@@ -84,6 +86,7 @@ export function createApp() {
   app.get('/', (req, res) => res.redirect('/reports'));
   app.use('/reports', reportsRouter);
   app.use('/campaigns', campaignsRouter);
+  app.use('/landers', landersRouter);
   app.use('/offers', offersRouter);
   app.use('/sources', sourcesRouter);
   app.use('/triggers', triggersRouter);

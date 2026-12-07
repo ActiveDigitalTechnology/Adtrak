@@ -118,7 +118,7 @@ export async function handleClick(req, res) {
   res.set('Cache-Control', 'no-store');
   const bundle = await getBundleByKey(req.params.campaignKey);
   if (!bundle || bundle.campaign.status === 'archived') return res.status(404).type('text').send('Unknown campaign');
-  const { campaign, source, offers } = bundle;
+  const { campaign, source, offers, lander } = bundle;
 
   if (campaign.status !== 'active') {
     if (campaign.fallbackUrl) return res.redirect(302, campaign.fallbackUrl);
@@ -141,6 +141,7 @@ export async function handleClick(req, res) {
     campaignKey: campaign.key,
     sourceId: campaign.sourceId,
     offerId: offer.id,
+    landerId: lander ? lander.id : null,
     externalId: mapped.externalId,
     cost: computeCost(source, campaign, mapped.costRaw),
     ...mapped.t,
@@ -156,13 +157,20 @@ export async function handleClick(req, res) {
   };
 
   const ctx = buildCtx({ click, campaign, offer, source });
-  let target = (campaign.allowLp && (await landingOverride(req.query.lp))) || render(offer.url, ctx, 'url');
-  if (offer.appendTracking) target = appendTracking(target, click, offer.trackingParam);
+  let target;
+  if (lander && lander.status === 'active') {
+    // Redirect to lander with tracking params
+    target = appendTracking(lander.url, click, 'se');
+  } else {
+    // Direct to offer (existing behavior)
+    target = (campaign.allowLp && (await landingOverride(req.query.lp))) || render(offer.url, ctx, 'url');
+    if (offer.appendTracking) target = appendTracking(target, click, offer.trackingParam);
+  }
   res.redirect(302, target);
 
   const { id, ...data } = click;
   getBus().publish({ type: 'click', id, clickId: id, data });
-  if (config.logClicks) logger.info({ msg: 'click', clickid: id, campaign: campaign.key, offer: offer.id, ext: click.externalId, ip: click.ip });
+  if (config.logClicks) logger.info({ msg: 'click', clickid: id, campaign: campaign.key, offer: offer.id, lander: lander?.id || '', ext: click.externalId, ip: click.ip });
   fireForEvent('click', { click, campaign, offer, source, conversion: null }).catch((err) =>
     logger.error({ msg: 'click trigger failed', err: String(err) }),
   );

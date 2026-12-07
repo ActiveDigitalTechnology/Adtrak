@@ -53,6 +53,7 @@
     <dl class="kv">
       <dt>Key</dt><dd><code><%= item.key %></code></dd>
       <dt>Traffic source</dt><dd><% if (source) { %><a href="/sources/<%= source.id %>/edit"><%= source.name %></a> · cost model <code><%= source.costModel %></code><% } else { %><span class="muted">(deleted)</span><% } %></dd>
+      <dt>Landing page</dt><dd><% if (lander) { %><a href="/landers/<%= lander.id %>"><%= lander.name %></a> <code><%= lander.url %></code><% } else { %}<span class="muted">— (direct to offer)</span><% } %></dd>
       <dt>Cost per click</dt><dd><%= money(item.costPerClick, 4) %></dd>
       <dt>Fallback URL</dt><dd><%= item.fallbackUrl || '—' %></dd>
       <dt>Postback token</dt><dd><%= item.postbackToken ? 'required' : 'not required' %></dd>
