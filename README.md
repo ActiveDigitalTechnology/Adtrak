@@ -11,7 +11,6 @@ Campaigns · Offers · Traffic sources · Website tracking · Brand clicks · Co
 [![Express 5](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com)
 [![EJS](https://img.shields.io/badge/Views-EJS-B4CA65)](https://ejs.co)
 [![Tests](https://img.shields.io/badge/tests-node%3Atest%20%C2%B7%2039%20passing-brightgreen)](#tests)
-[![Deploy](https://img.shields.io/badge/deploy-AWS%20Elastic%20Beanstalk-FF9900?logo=amazonaws&logoColor=white)](#deploy-to-aws-elastic-beanstalk)
 [![Database](https://img.shields.io/badge/data-Firestore--style%20adapter-FFCA28?logo=firebase&logoColor=black)](#data-layer)
 
 <img src="docs/screenshots/reports.png" alt="Adtrak reports dashboard" width="900">
@@ -45,7 +44,7 @@ Campaigns · Offers · Traffic sources · Website tracking · Brand clicks · Co
 - [Roles](#roles)
 - [Configuration](#configuration)
 - [Data layer](#data-layer)
-- [Deploy to AWS Elastic Beanstalk](#deploy-to-aws-elastic-beanstalk)
+
 - [Tests](#tests)
 - [Project layout](#project-layout)
 
@@ -125,6 +124,9 @@ Two ids matter and Adtrak never confuses them:
 </table>
 
 ## Quick start
+
+**Single line install:**
+curl -fsSL https://raw.githubusercontent.com/yourusername/adtrak/main/install.sh | bash
 
 Requires Node.js 22 or newer.
 
@@ -376,29 +378,6 @@ Today the adapter is implemented by `src/db/jsonStore.js`: one JSON file per col
 
 To move to Firebase: implement `createFirestoreStore()` in `src/db/firestoreStore.js` (the official SDK already matches the surface), create the composite indexes listed there, and set `DB_DRIVER=firestore`. Nothing else changes.
 
-## Deploy to AWS Elastic Beanstalk
-
-Platform: **Node.js 22 on 64bit Amazon Linux 2023**, single instance.
-
-```bash
-eb init adtrak --platform "Node.js 22 running on 64bit Amazon Linux 2023" --region eu-central-1
-eb create adtrak-prod --single
-eb setenv SESSION_SECRET=$(openssl rand -hex 32) \
-          ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='choose-a-strong-one' \
-          BASE_URL=http://adtrak-prod.eu-central-1.elasticbeanstalk.com
-eb open
-```
-
-What is already wired up:
-
-- `Procfile` starts the app; it listens on `process.env.PORT`.
-- `.ebextensions/01-env.config` sets `/health` as the health-check path, `TRUST_PROXY=1`, and `DATA_DIR=/var/app/data`.
-- `.platform/hooks` create the data directory outside the app folder so JSON files survive redeploys.
-- `SIGTERM` flushes pending writes (and the event bus) before exit; unexpected errors in background work are logged instead of stopping the process.
-
-> **Warning**
-> Instance disk does not survive instance replacement or scaling. Treat the JSON driver as demo-grade on EB and switch to Firestore before real traffic. Once HTTPS is terminated at the load balancer, set `COOKIE_SECURE=true` and an `https://` `BASE_URL`.
-
 ## Tests
 
 ```bash
@@ -425,7 +404,6 @@ views/                    EJS templates and partials
 public/                   stylesheet, small vanilla JS, favicon
 scripts/                  seed-demo.js, simulate.sh
 test/                     node:test suites
-.ebextensions, .platform  Elastic Beanstalk configuration
 ```
 
 ---

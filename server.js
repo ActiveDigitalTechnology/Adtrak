@@ -1,7 +1,7 @@
 try {
   process.loadEnvFile('.env');
 } catch {
-  // no .env file: rely on real environment variables (Elastic Beanstalk sets them)
+  // no .env file: rely on real environment variables
 }
 
 const { config, assertProductionConfig } = await import('./src/config.js');
