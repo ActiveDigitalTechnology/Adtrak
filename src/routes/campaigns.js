@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as campaigns from '../services/campaigns.js';
 import * as sources from '../services/sources.js';
 import * as offers from '../services/offers.js';
+import * as landers from '../services/landers.js';
 import * as postbacks from '../services/postbacks.js';
 import * as reports from '../services/reports.js';
 import { parseRange } from '../lib/time.js';
@@ -15,6 +16,7 @@ async function formData(item, extra = {}) {
     item,
     sourceList: await sources.list({ includeArchived: false }),
     offerList: await offers.list({ includeArchived: false }),
+    landerList: await landers.list({ includeArchived: false }),
     statuses: campaigns.STATUSES,
     macroList: MACRO_LIST,
     ...extra,
@@ -31,7 +33,7 @@ campaignsRouter.get('/', async (req, res) => {
 });
 
 campaignsRouter.get('/new', async (req, res) => {
-  const item = { name: '', sourceId: req.query.sourceId || '', offers: [{ offerId: '', weight: 100 }], costPerClick: 0, fallbackUrl: '', status: 'active', postbackToken: '' };
+  const item = { name: '', sourceId: req.query.sourceId || '', landerId: '', offers: [{ offerId: '', weight: 100 }], costPerClick: 0, fallbackUrl: '', status: 'active', postbackToken: '' };
   res.render('campaigns/form', { title: 'New campaign', isNew: true, ...(await formData(item)) });
 });
 
@@ -51,6 +53,7 @@ campaignsRouter.get('/:id', async (req, res) => {
   const item = await campaigns.getById(req.params.id);
   if (!item) throw new HttpError(404, 'Campaign not found');
   const source = await sources.getById(item.sourceId);
+  const lander = item.landerId ? await landers.getById(item.landerId) : null;
   const offerMap = await offers.mapById(item.offers.map((o) => o.offerId));
   const range = parseRange({ preset: '7d' });
   const { total } = await reports.aggregate({ from: range.from, to: range.to, groupBy: 'campaignId', filter: { campaignId: item.id } });
@@ -59,6 +62,7 @@ campaignsRouter.get('/:id', async (req, res) => {
     title: item.name,
     item,
     source,
+    lander,
     offerMap,
     clickUrl: campaigns.buildClickUrl(item, source),
     postbackUrl: campaigns.postbackUrl(item),

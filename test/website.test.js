@@ -258,14 +258,14 @@ test('QA helpers: plan, input limits, run tag', async () => {
   const site = new URL(qa.visitUrl({ startAt: 'site', landingUrl: 'http://localhost:4110/weightloss', extraParams: 'msclkid=X{n}' }, 'qa_abc123', 3));
   assert.equal(site.origin + site.pathname, 'http://localhost:4110/weightloss');
   assert.equal(site.searchParams.get('msclkid'), 'X3');
-  assert.equal(site.searchParams.get('adlex_qa'), 'qa_abc123');
+  assert.equal(site.searchParams.get('adtrak_qa'), 'qa_abc123');
   const url = new URL(qa.visitUrl({ campaignKey: 'k1', extraParams: 'msclkid=QA-{rand}&n={n}' }, 'qa_abc123', 7));
   assert.equal(url.pathname, '/click/k1');
   assert.equal(url.searchParams.get('n'), '7');
-  assert.equal(url.searchParams.get('adlex_qa'), 'qa_abc123');
+  assert.equal(url.searchParams.get('adtrak_qa'), 'qa_abc123');
   assert.match(url.searchParams.get('msclkid'), /^QA-[0-9a-f]{8}$/);
-  assert.deepEqual(qaTag({ adlex_qa: 'qa_abc123' }), { qaRun: 'qa_abc123' });
-  assert.deepEqual(qaTag({ adlex_qa: 'x<script>' }), {});
+  assert.deepEqual(qaTag({ adtrak_qa: 'qa_abc123' }), { qaRun: 'qa_abc123' });
+  assert.deepEqual(qaTag({ adtrak_qa: 'x<script>' }), {});
 });
 
 test('rate limit exemption only for direct local requests', async () => {

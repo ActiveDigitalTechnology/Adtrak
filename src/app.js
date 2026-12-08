@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import session from 'express-session';
+import helmet from 'helmet';
 import { config } from './config.js';
 import { helpers } from './lib/view.js';
 import { flashMiddleware } from './lib/http.js';
@@ -23,6 +24,7 @@ import { sitesRouter } from './routes/sites.js';
 import { exportsRouter } from './routes/exports.js';
 import { qaRouter } from './routes/qa.js';
 import { integrationRouter } from './routes/integration.js';
+import { landersRouter } from './routes/landers.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -30,6 +32,7 @@ const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const NAV = [
   ['/reports', 'Reports'],
   ['/campaigns', 'Campaigns'],
+  ['/landers', 'Landing pages'],
   ['/offers', 'Offers'],
   ['/sources', 'Traffic sources'],
   ['/sites', 'Sites'],
@@ -49,7 +52,23 @@ export function createApp() {
   app.set('view engine', 'ejs');
   app.set('views', path.join(root, 'views'));
   app.set('query parser', 'simple');
-  Object.assign(app.locals, helpers, { nav: NAV, baseUrl: config.baseUrl, appName: 'AdLex' });
+  Object.assign(app.locals, helpers, { nav: NAV, baseUrl: config.baseUrl, appName: 'Adtrak' });
+
+  // Security headers via helmet
+  app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:'],
+        connectSrc: ["'self'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    crossOriginEmbedderPolicy: false, // allow embedding for tracking pixels if needed
+  }));
 
   app.use(express.static(path.join(root, 'public'), { maxAge: config.isProd ? '1h' : 0 }));
   app.use(express.urlencoded({ extended: false, limit: '256kb' }));
@@ -84,6 +103,7 @@ export function createApp() {
   app.get('/', (req, res) => res.redirect('/reports'));
   app.use('/reports', reportsRouter);
   app.use('/campaigns', campaignsRouter);
+  app.use('/landers', landersRouter);
   app.use('/offers', offersRouter);
   app.use('/sources', sourcesRouter);
   app.use('/triggers', triggersRouter);

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import express from 'express';
 import { handleClick } from '../services/tracking.js';
 import { recordConversion } from '../services/conversions.js';
 import { handleSession, handleLegacyEvent, handleBrandConversion, preflight } from '../services/collect.js';
@@ -7,6 +8,10 @@ import { serveExportByToken } from '../services/exports.js';
 import { serveLegacyUpload, serveLegacyDump } from '../services/legacy.js';
 
 export const publicRouter = Router();
+
+// Strict size limits for public tracking endpoints to prevent DoS
+publicRouter.use(express.urlencoded({ extended: false, limit: '8kb' }));
+publicRouter.use(express.json({ limit: '8kb' }));
 
 publicRouter.get('/health', (req, res) => res.type('text').send('ok'));
 publicRouter.get('/favicon.ico', (req, res) => res.redirect(301, '/favicon.svg'));
