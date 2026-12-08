@@ -28,16 +28,16 @@ Campaigns · Offers · Traffic sources · Website tracking · Brand clicks · Co
 - [Quick start](#quick-start)
 - [Usage guide](#usage-guide)
   - [1. Add a traffic source](#1-add-a-traffic-source)
-  - [2. Add offers](#2-add-offers)
-  - [3. Create a campaign](#3-create-a-campaign)
-  - [4. Set up the postback from your network](#4-set-up-the-postback-from-your-network)
-  - [5. Add a trigger (postback to the traffic source)](#5-add-a-trigger-postback-to-the-traffic-source)
-  - [6. Read the reports](#6-read-the-reports)
+  - [2. Add a landing page (optional)](#2-add-a-landing-page-optional)
+  - [3. Add offers](#3-add-offers)
+  - [4. Create a campaign](#4-create-a-campaign)
+  - [5. Set up the postback from your network](#5-set-up-the-postback-from-your-network)
+  - [6. Add a trigger (postback to the traffic source)](#6-add-a-trigger-postback-to-the-traffic-source)
+  - [7. Read the reports](#7-read-the-reports)
 - [Macros](#macros)
 - [Adding Adtrak to a website](#adding-adtrak-to-a-website)
 - [Public endpoints](#public-endpoints)
 - [Website tracking (many sites)](#website-tracking-many-sites)
-  - [db.bestoffers.biz compatibility (classic flow)](#dbbestoffersbiz-compatibility-classic-flow)
   - [Redirect-first (Bing → Adtrak campaign → your site)](#redirect-first-bing--adtrak-campaign--your-site)
   - [QA page (load test)](#qa-page-load-test)
   - [Event bus: direct or Kafka](#event-bus-direct-or-kafka)
@@ -74,24 +74,7 @@ Commercial trackers are heavy and expensive for a handful of campaigns. Adtrak g
 
 ## How tracking works
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant TS as Traffic source
-    participant V as Visitor
-    participant A as Adtrak
-    participant N as Affiliate network
-
-    TS->>V: Ad with campaign URL<br/>/click/KEY?clickid=${SUBID}&cost=${COST}
-    V->>A: GET /click/KEY
-    A->>A: pick offer by weight, store click (id = clickid)
-    A-->>V: 302 to offer URL with {clickid} substituted
-    V->>N: lands on offer
-    N->>A: GET /postback?clickid=…&payout=3.5&status=sale&txid=T1
-    A->>A: create conversion, mark click converted
-    A-->>N: 200 OK
-    A->>TS: Trigger: GET https://source/pb?visitor_id={external_id}&payout={payout}
-```
+![Adtrak real-time click redirect and S2S postback flow](docs/screenshots/tracking-flow.jpg)
 
 Two ids matter and Adtrak never confuses them:
 
@@ -171,7 +154,45 @@ For each field, set the **query param name** Adtrak should read on `/click`, and
 | `param` | Read the cost from the mapped `cost` param; fall back to the campaign CPC if missing |
 | `none` | No cost tracking |
 
-### 2. Add offers
+### 2. Add a landing page (optional)
+
+**Landing pages → New landing page.** A landing page ("lander") is your own page between the campaign click and the offer: the visitor lands on your site first, then follows your offer link from there. This is optional — a campaign with no lander sends visitors straight to the offer, exactly as before.
+
+Set the **name** (required, max 80 chars), the **URL** (must start with `http://` or `https://`), internal **notes**, and a **status**:
+
+| Status | Effect |
+|---|---|
+| `active` | Used for the redirect (below) |
+| `paused` / `archived` | Ignored — clicks go straight to the offer (or the fallback URL) as if no lander were set |
+
+Attach it under **Campaigns → … → Landing page** (one lander per campaign; archived landers are not offered in the dropdown). When a visitor hits the campaign link, Adtrak picks and stores the offer by weight as usual, records the lander on the click, then responds `302` to the lander URL — keeping any query params already in it — with tracking appended:
+
+```
+https://yoursite.example/page?se=01JC…&t1=ZONE123&msclkid=Cj0K…
+```
+
+| Param | Value |
+|---|---|
+| `se` | Adtrak's click id (ULID) — pass this to the network as its sub/click id so the postback matches this click |
+| `t1` … `t20` | Custom traffic-source params from the campaign URL (only the ones that were filled in) |
+| `gclid` / `msclkid` / `fbclid` / `wbraid` / `gbraid` | Ad-platform click id, when present (not overwritten if the lander URL already carries it) |
+
+Your page has to pass these onward. With the website integration scripts (see *Adding Adtrak to a website*) or the bestoffers CMS, `se` and `t1`…`t20` are kept in cookies and filled into offer links automatically, e.g.
+
+```
+https://network.example/offer?sub1={se}&sub2={t1}
+```
+
+The network's postback then arrives with `clickid={se}` and matches the click stored at `/click`, even though the visitor went via your page in between.
+
+Two related ways to land visitors on your own site without a lander registry entry:
+
+- **Offer URL = your page + *Append tracking to the landing URL*** on the offer (step 3): on the direct path, the same params are appended to the offer URL, under a configurable param name (default `se`; the bestoffers CMS expects `se`).
+- **Campaign *Allow `?lp=` landing override***: one campaign for many pages — the tracking template sends `lp={lpurl}` and the visitor goes to that URL instead of the offer. Only honored for `http(s)` URLs on domains listed under **Sites** (never an open redirect); anything else falls back to the offer URL. If the campaign also has an active lander, the lander wins and `lp` is ignored.
+
+Editing a lander's URL or status takes effect immediately. A lander still used by a campaign cannot be deleted until those campaigns no longer reference it.
+
+### 3. Add offers
 
 **Offers → New offer.** Paste the network's tracking link and put `{clickid}` where the network expects its sub id or click id, e.g.
 
@@ -181,7 +202,7 @@ https://network.example/aff_c?offer_id=123&aff_sub={clickid}&aff_sub2={t1}
 
 Set the default payout: it is used when a postback arrives without a `payout` parameter.
 
-### 3. Create a campaign
+### 4. Create a campaign
 
 **Campaigns → New campaign.** Pick the traffic source, add one or more offers with weights (70 / 30 sends roughly 70 % of clicks to the first offer), set the CPC and optionally a fallback URL and a postback token.
 
@@ -193,7 +214,7 @@ https://your.domain/click/k7x2m9qa?clickid=${SUBID}&cost=${COST}&t1=${ZONEID}
 
 Paste that into the traffic source as the landing URL.
 
-### 4. Set up the postback from your network
+### 5. Set up the postback from your network
 
 Copy the **Postback URL** from the campaign page and give it to the affiliate network, replacing the macros with the network's own:
 
@@ -215,7 +236,7 @@ Behaviour:
 
 Statuses `rejected`, `refund`, `chargeback`, `cancelled` are stored but excluded from revenue.
 
-### 5. Add a trigger (postback to the traffic source)
+### 6. Add a trigger (postback to the traffic source)
 
 **Triggers → New trigger.** Choose the source, the event (`conversion` or `click`), the method and the URL template:
 
@@ -227,7 +248,7 @@ https://ad-network.example/conversion?visitor_id={external_id}&payout={payout}&s
 - **Only for statuses** limits firing to, say, `sale`.
 - Failed attempts (timeout, network error, 5xx, 429) are retried with 2 s and 10 s backoff. Every attempt is logged under **Triggers → Logs** with the resolved URL, body, response and duration. Use **Test** to fire a sample request and **Retry** to resend a logged one.
 
-### 6. Read the reports
+### 7. Read the reports
 
 **Reports** groups by campaign, offer or source for Today, Yesterday, 7 days, 30 days, All time or a custom range. Conversions are attributed to the **click's** date, so CR and ROI stay consistent for a range. The **Conversions** tab, by contrast, lists conversions by the time the postback arrived.
 
@@ -293,20 +314,6 @@ network ──/postback?clickid={sub1}&payout=…&token=…──▶ conversion 
 3. **Exports**: Google Ads (gclid) / Microsoft Advertising (msclkid) / custom CSV. Choose a window (rolling N days, or current/previous month), whether to include payout, the time zone offset, and filters. Paste the export URL into the platform's scheduled offline import.
 
 `gclid` / `msclkid` / `fbclid` / `wbraid` / `gbraid` are picked up automatically from the landing params. A postback that arrives before its click is stored (event-bus lag) is answered `QUEUED` and applied within 30 s; unmatched ones are listed on the Conversions page.
-
-### db.bestoffers.biz compatibility (classic flow)
-
-Adtrak answers the same URLs as the old PHP tracker (github.com/allimist/ads-tracker), so the original site scripts, network postbacks and scheduled imports only need the domain changed:
-
-| URL | Behaviour |
-|---|---|
-| `/se/?<landing params>&page_url=` | creates the click, answers its id (the site's `se` cookie) |
-| `/pc/?record_source=site&event_type=brandclick&brand=…&event_id=<se>` | `brandclick` conversion (site must be under Sites) |
-| `/pc/?event_id=<se>&revenue=…&brand=…&event_name=…` | network postback → sale (`&token=` when the source has a postback token) |
-| `/pc/up/?code=…` | the export whose **Legacy code** matches; the *Legacy /pc/up* preset reproduces the old file (Google header, `+0000` times, name = `event_name` → per-brand name → default) |
-| `/se/export`, `/pc/export` `?code&date_from&date_to` | raw CSV dumps with the old column names; code = `LEGACY_REPORT_CODE` |
-
-In the bestoffers CMS, pick the Adtrak server and **Flow = Classic**: it serves the unchanged `session.js` / `brand-click.js` with the Adtrak address. The QA page's **Start at: Site URL** tests this flow.
 
 ### Redirect-first (Bing → Adtrak campaign → your site)
 
