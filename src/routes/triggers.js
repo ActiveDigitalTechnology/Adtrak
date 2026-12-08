@@ -38,7 +38,7 @@ const blank = (q) => ({
 triggersRouter.get('/', async (req, res) => {
   const rows = await postbacks.list({ sourceId: req.query.sourceId, campaignId: req.query.campaignId });
   res.render('triggers/index', {
-    title: 'Triggers',
+    title: 'Post back',
     rows,
     sourceMap: await sources.mapById(),
     campaignMap: await campaigns.mapById(),
@@ -48,18 +48,18 @@ triggersRouter.get('/', async (req, res) => {
 });
 
 triggersRouter.get('/new', async (req, res) => {
-  res.render('triggers/form', await formLocals({ title: 'New trigger', isNew: true, item: blank(req.query) }));
+  res.render('triggers/form', await formLocals({ title: 'New post back', isNew: true, item: blank(req.query) }));
 });
 
 triggersRouter.post('/', async (req, res) => {
   try {
     await postbacks.create(req.body);
-    flash(req, 'success', 'Trigger created');
+    flash(req, 'success', 'Post back created');
     res.redirect('/triggers');
   } catch (err) {
     if (!(err instanceof HttpError)) throw err;
     const item = { ...req.body, statuses: String(req.body.statuses || '').split(/[,\s]+/).filter(Boolean), enabled: !!req.body.enabled };
-    res.status(err.status).render('triggers/form', await formLocals({ title: 'New trigger', isNew: true, item, error: err.message }));
+    res.status(err.status).render('triggers/form', await formLocals({ title: 'New post back', isNew: true, item, error: err.message }));
   }
 });
 
@@ -67,7 +67,7 @@ triggersRouter.get('/logs', async (req, res) => {
   const { rows, nextAfter } = await postbacks.listLogs({ triggerId: req.query.triggerId, clickId: req.query.clickId, after: req.query.after });
   const trigger = req.query.triggerId ? await postbacks.getById(req.query.triggerId) : null;
   res.render('triggers/logs', {
-    title: 'Postback logs',
+    title: 'Post back logs',
     rows,
     nextAfter,
     trigger,
@@ -77,31 +77,31 @@ triggersRouter.get('/logs', async (req, res) => {
 
 triggersRouter.get('/:id/edit', async (req, res) => {
   const item = await postbacks.getById(req.params.id);
-  if (!item) throw new HttpError(404, 'Trigger not found');
-  res.render('triggers/form', await formLocals({ title: 'Edit trigger', isNew: false, item }));
+  if (!item) throw new HttpError(404, 'Post back not found');
+  res.render('triggers/form', await formLocals({ title: 'Edit post back', isNew: false, item }));
 });
 
 triggersRouter.post('/:id', async (req, res) => {
   try {
     await postbacks.update(req.params.id, req.body);
-    flash(req, 'success', 'Trigger updated');
+    flash(req, 'success', 'Post back updated');
     res.redirect('/triggers');
   } catch (err) {
     if (!(err instanceof HttpError)) throw err;
     const item = { id: req.params.id, ...req.body, statuses: String(req.body.statuses || '').split(/[,\s]+/).filter(Boolean), enabled: !!req.body.enabled };
-    res.status(err.status).render('triggers/form', await formLocals({ title: 'Edit trigger', isNew: false, item, error: err.message }));
+    res.status(err.status).render('triggers/form', await formLocals({ title: 'Edit post back', isNew: false, item, error: err.message }));
   }
 });
 
 triggersRouter.post('/:id/delete', async (req, res) => {
   await postbacks.remove(req.params.id);
-  flash(req, 'success', 'Trigger deleted');
+  flash(req, 'success', 'Post back deleted');
   res.redirect('/triggers');
 });
 
 triggersRouter.post('/:id/test', async (req, res) => {
   const item = await postbacks.getById(req.params.id);
-  if (!item) throw new HttpError(404, 'Trigger not found');
+  if (!item) throw new HttpError(404, 'Post back not found');
   const rec = await postbacks.testFire(item);
   flash(req, rec.ok ? 'success' : 'error', rec.ok ? `Test fired: HTTP ${rec.statusCode}` : `Test failed: ${rec.error}`);
   res.redirect(`/triggers/logs?triggerId=${item.id}`);

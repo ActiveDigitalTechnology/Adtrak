@@ -16,7 +16,7 @@
           <option value="">— all campaigns of this source —</option>
           <% for (const c of campaignList) { %><option value="<%= c.id %>" <%= item.campaignId === c.id ? 'selected' : '' %>><%= c.name %></option><% } %>
         </select>
-        <span class="hint">If a campaign has its own trigger for an event, source-level triggers for that event are skipped for it.</span>
+        <span class="hint">If a campaign has its own post back for an event, source-level post backs for that event are skipped for it.</span>
       </label>
     </div>
     <div class="row">
@@ -43,6 +43,6 @@
     </div>
     <%- include('../partials/macros-legend', { macroList }) %>
   </div>
-  <button class="btn btn-primary"><%= isNew ? 'Create trigger' : 'Save changes' %></button>
+  <button class="btn btn-primary"><%= isNew ? 'Create post back' : 'Save changes' %></button>
 </form>
 <%- include('../partials/foot') %>

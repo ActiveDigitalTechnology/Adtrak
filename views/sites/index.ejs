@@ -10,7 +10,7 @@
     <label>Domains <span class="hint">One per line (or comma separated). <code>https://</code>, <code>www.</code> and paths are stripped.</span>
       <textarea name="domains" rows="4" required placeholder="example.com&#10;best-offers.net"></textarea>
     </label>
-    <label>Traffic source <span class="hint">Its parameter mapping (t1…t20) and postback triggers apply to these sites.</span>
+    <label>Traffic source <span class="hint">Its parameter mapping (t1…t20) and post backs apply to these sites.</span>
       <select name="sourceId" required><% for (const s of sourceList) { %><option value="<%= s.id %>"><%= s.name %></option><% } %></select>
       <% if (sourceList.length === 0) { %><span class="hint">Create a traffic source first (preset “Website”).</span><% } %>
     </label>

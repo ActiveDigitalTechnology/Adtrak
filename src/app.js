@@ -25,24 +25,31 @@ import { exportsRouter } from './routes/exports.js';
 import { qaRouter } from './routes/qa.js';
 import { integrationRouter } from './routes/integration.js';
 import { landersRouter } from './routes/landers.js';
+import { accountRouter } from './routes/account.js';
+import * as users from './services/users.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const NAV = [
-  ['/reports', 'Reports'],
-  ['/campaigns', 'Campaigns'],
-  ['/landers', 'Landing pages'],
-  ['/offers', 'Offers'],
-  ['/sources', 'Traffic sources'],
-  ['/sites', 'Sites'],
-  ['/conversions', 'Conversions'],
-  ['/clicklog', 'Clicklog'],
-  ['/triggers', 'Triggers'],
-  ['/exports', 'Exports'],
-  ['/integration', 'Integration'],
-  ['/qa', 'QA', 'admin'],
-  ['/users', 'Users', 'admin'],
+  { href: '/campaigns', label: 'Campaigns' },
+  { href: '/landers', label: 'Landing pages' },
+  { href: '/offers', label: 'Offers' },
+  { href: '/sources', label: 'Traffic sources' },
+  { href: '/sites', label: 'Sites' },
+  { href: '/triggers', label: 'Post back' },
+  { href: '/integration', label: 'Integration' },
+  { href: '/qa', label: 'QA', role: 'admin' },
+  { href: '/users', label: 'Users', role: 'admin' },
+  {
+    label: 'Reports',
+    children: [
+      { href: '/reports', label: 'Reports overview' },
+      { href: '/clicklog', label: 'Clicklog' },
+      { href: '/conversions', label: 'Conversions' },
+      { href: '/exports', label: 'Exports' },
+    ],
+  },
 ];
 
 export function createApp() {
@@ -100,7 +107,8 @@ export function createApp() {
 
   app.use(requireAuth);
   app.use(requireWriteRole);
-  app.get('/', (req, res) => res.redirect('/reports'));
+  app.use(accountRouter);
+  app.get('/', (req, res) => res.redirect(users.validDefaultPage(req.user)));
   app.use('/reports', reportsRouter);
   app.use('/campaigns', campaignsRouter);
   app.use('/landers', landersRouter);

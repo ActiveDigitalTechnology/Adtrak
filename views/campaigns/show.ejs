@@ -59,8 +59,8 @@
       <dt>Postback token</dt><dd><%= item.postbackToken ? 'required' : 'not required' %></dd>
       <dt>Created</dt><dd><%= dt(item.createdAt) %></dd>
     </dl>
-    <h2 style="margin-top:16px">Triggers in effect</h2>
-    <% if (triggers.length === 0) { %><p class="muted">None. <a href="/triggers/new?sourceId=<%= item.sourceId %>&campaignId=<%= item.id %>">Add a postback trigger</a>.</p><% } %>
+    <h2 style="margin-top:16px">Post backs in effect</h2>
+    <% if (triggers.length === 0) { %><p class="muted">None. <a href="/triggers/new?sourceId=<%= item.sourceId %>&campaignId=<%= item.id %>">Add a post back</a>.</p><% } %>
     <ul>
       <% for (const t of triggers) { %>
         <li><a href="/triggers/<%= t.id %>/edit"><%= t.name %></a> <span class="badge"><%= t.event %></span> <span class="badge"><%= t.campaignId ? 'campaign override' : 'source default' %></span> <code><%= t.method %></code> <span class="muted"><%= trunc(t.url, 60) %></span></li>

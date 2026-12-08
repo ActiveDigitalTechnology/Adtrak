@@ -1,6 +1,6 @@
 <%- include('../partials/head', { title }) %>
-<div class="page-head"><h1>Triggers <span class="muted">(outgoing postbacks)</span></h1>
-  <div><a class="btn" href="/triggers/logs">Logs</a> <% if (user.role === 'admin') { %><a class="btn btn-primary" href="/triggers/new">New trigger</a><% } %></div>
+<div class="page-head"><h1>Post back <span class="muted">(outgoing postbacks to traffic sources)</span></h1>
+  <div><a class="btn" href="/triggers/logs">Logs</a> <% if (user.role === 'admin') { %><a class="btn btn-primary" href="/triggers/new">New post back</a><% } %></div>
 </div>
 <form method="get" class="filters" action="/triggers">
   <label>Traffic source
@@ -14,7 +14,7 @@
 <table class="table">
   <thead><tr><th>Name</th><th>Source</th><th>Scope</th><th>Event</th><th>Statuses</th><th>Request</th><th>Enabled</th><th></th></tr></thead>
   <tbody>
-  <% if (rows.length === 0) { %><tr><td colspan="8" class="muted">No triggers. A trigger fires an HTTP request to your traffic source (or any URL) when a conversion arrives.</td></tr><% } %>
+  <% if (rows.length === 0) { %><tr><td colspan="8" class="muted">No post backs yet. A post back fires an HTTP request to your traffic source (or any URL) when a conversion arrives.</td></tr><% } %>
   <% for (const t of rows) { const s = sourceMap.get(t.sourceId); const c = t.campaignId ? campaignMap.get(t.campaignId) : null; %>
     <tr>
       <td><a href="/triggers/<%= t.id %>/edit"><%= t.name %></a></td>
@@ -29,7 +29,7 @@
         <% if (user.role === 'admin') { %>
           <form method="post" action="/triggers/<%= t.id %>/test" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm">Test</button></form>
           <a class="btn btn-sm" href="/triggers/<%= t.id %>/edit">Edit</a>
-          <form method="post" action="/triggers/<%= t.id %>/delete" class="inline js-confirm" data-confirm="Delete trigger <%= t.name %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-danger">Delete</button></form>
+          <form method="post" action="/triggers/<%= t.id %>/delete" class="inline js-confirm" data-confirm="Delete post back <%= t.name %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-danger">Delete</button></form>
         <% } %>
       </td>
     </tr>

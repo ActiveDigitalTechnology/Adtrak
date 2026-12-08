@@ -121,4 +121,36 @@
     method.addEventListener('change', sync);
     sync();
   }
+
+  // Header dropdowns (Reports, user avatar): [data-dropdown] > .js-dropdown-btn + .dropdown-menu
+  var dropdowns = document.querySelectorAll('[data-dropdown]');
+  function closeDropdowns(except) {
+    dropdowns.forEach(function (dd) {
+      if (dd === except) return;
+      dd.classList.remove('open');
+      var b = dd.querySelector('.js-dropdown-btn');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+  dropdowns.forEach(function (dd) {
+    var btn = dd.querySelector('.js-dropdown-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var willOpen = !dd.classList.contains('open');
+      closeDropdowns(dd);
+      dd.classList.toggle('open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    dd.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        dd.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.focus();
+      }
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-dropdown]')) closeDropdowns(null);
+  });
 })();

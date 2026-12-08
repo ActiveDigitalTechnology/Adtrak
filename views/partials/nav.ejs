@@ -1,12 +1,43 @@
+<%
+  const initials = (user.name || user.email || 'A').trim().split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || 'A';
+  const isActive = (href) => currentPath === href || currentPath.startsWith(href + '/');
+%>
 <header class="topbar">
-  <a class="brand" href="/reports"><%= appName %></a>
+  <a class="brand" href="/reports"><span class="brand-mark">A</span><%= appName %></a>
   <nav class="tabs">
-    <% for (const [href, label, role] of nav) { if (role && user.role !== role) continue; %>
-      <a href="<%= href %>" class="<%= currentPath === href || currentPath.startsWith(href + '/') ? 'active' : '' %>"><%= label %></a>
+    <% for (const item of nav) { if (item.children || (item.role && user.role !== item.role)) continue; %>
+      <a href="<%= item.href %>" class="<%= isActive(item.href) ? 'active' : '' %>"><%= item.label %></a>
     <% } %>
   </nav>
-  <div class="who">
-    <span title="<%= user.role %>"><%= user.name || user.email %> <small class="badge"><%= user.role %></small></span>
-    <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-link">Log out</button></form>
+  <% for (const item of nav) { if (!item.children) continue; const kids = item.children.filter((c) => !c.role || user.role === c.role); if (!kids.length) continue; const dropActive = kids.some((c) => isActive(c.href)); %>
+    <div class="dropdown" data-dropdown>
+      <button type="button" class="tab-btn js-dropdown-btn<%= dropActive ? ' active' : '' %>" aria-haspopup="true" aria-expanded="false"><%= item.label %> <span class="chev">▾</span></button>
+      <div class="dropdown-menu" role="menu">
+        <% for (const c of kids) { %>
+          <a role="menuitem" href="<%= c.href %>" class="<%= isActive(c.href) ? 'active' : '' %>"><%= c.label %></a>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+  <div class="dropdown" data-dropdown>
+    <button type="button" class="avatar-btn js-dropdown-btn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
+      <span class="avatar"><%= initials %></span><span class="chev">▾</span>
+    </button>
+    <div class="dropdown-menu" role="menu">
+      <div class="dropdown-head">
+        <div class="menu-user-name"><%= user.name || user.email %></div>
+        <% if (user.name) { %><div class="menu-user-email"><%= user.email %></div><% } %>
+        <div style="margin-top:5px"><span class="badge"><%= user.role %></span></div>
+      </div>
+      <div class="dropdown-divider"></div>
+      <a role="menuitem" href="/profile" class="<%= isActive('/profile') ? 'active' : '' %>">Profile</a>
+      <a role="menuitem" href="/sites" class="<%= currentPath === '/sites' ? 'active' : '' %>">Sites</a>
+      <a role="menuitem" href="/settings" class="<%= isActive('/settings') ? 'active' : '' %>">Settings</a>
+      <div class="dropdown-divider"></div>
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="menu-item">Log out</button>
+      </form>
+    </div>
   </div>
 </header>

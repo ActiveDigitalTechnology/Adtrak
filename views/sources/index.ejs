@@ -22,7 +22,7 @@
       <td class="num"><%= num(st.clicks || 0) %></td>
       <td class="num"><%= money(st.cost || 0) %></td>
       <td class="actions">
-        <a class="btn btn-sm" href="/triggers?sourceId=<%= s.id %>">Triggers</a>
+        <a class="btn btn-sm" href="/triggers?sourceId=<%= s.id %>">Post back</a>
         <% if (user.role === 'admin') { %>
           <a class="btn btn-sm" href="/sources/<%= s.id %>/edit">Edit</a>
           <form method="post" action="/sources/<%= s.id %>/delete" class="inline js-confirm" data-confirm="Delete source <%= s.name %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-danger">Delete</button></form>

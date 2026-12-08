@@ -52,8 +52,8 @@
 
 <% if (!isNew) { %>
 <div class="card" style="margin-top:16px">
-  <div class="page-head"><h2>Postback triggers for this source</h2><a class="btn btn-sm" href="/triggers/new?sourceId=<%= item.id %>">+ Add trigger</a></div>
-  <% if (triggers.length === 0) { %><p class="muted">No triggers. Add one to notify this source when a conversion arrives.</p><% } %>
+  <div class="page-head"><h2>Post backs for this source</h2><a class="btn btn-sm" href="/triggers/new?sourceId=<%= item.id %>">+ Add post back</a></div>
+  <% if (triggers.length === 0) { %><p class="muted">No post backs yet. Add one to notify this source when a conversion arrives.</p><% } %>
   <ul>
     <% for (const t of triggers) { %>
       <li><a href="/triggers/<%= t.id %>/edit"><%= t.name %></a> <span class="badge"><%= t.event %></span> <%= t.campaignId ? '<span class="badge">campaign override</span>' : '' %> <%= t.enabled ? '' : '<span class="badge badge-fail">disabled</span>' %> <span class="muted"><%= trunc(t.url, 70) %></span></li>

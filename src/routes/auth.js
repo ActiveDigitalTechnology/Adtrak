@@ -18,7 +18,7 @@ authRouter.post('/login', async (req, res) => {
   const returnTo = req.session.returnTo;
   await new Promise((resolve, reject) => req.session.regenerate((e) => (e ? reject(e) : resolve())));
   req.session.userId = user.id;
-  res.redirect(returnTo && returnTo.startsWith('/') ? returnTo : '/');
+  res.redirect(returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : users.validDefaultPage(user));
 });
 
 authRouter.post('/logout', (req, res) => {

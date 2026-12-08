@@ -1,0 +1,41 @@
+<%- include('../partials/head', { title }) %>
+<div class="page-head"><h1>Profile</h1></div>
+<div class="grid-2">
+  <div class="card">
+    <h2>Profile details</h2>
+    <form method="post" action="/profile" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Name <input type="text" name="name" value="<%= item.name || '' %>" maxlength="80" autocomplete="name"></label>
+      <label>Email <input type="email" name="email" value="<%= item.email || '' %>" required autocomplete="email"></label>
+      <button class="btn btn-primary">Save changes</button>
+    </form>
+    <dl class="kv" style="margin-top:18px">
+      <dt>Role</dt><dd><span class="badge"><%= item.role %></span></dd>
+      <dt>Status</dt><dd><%= item.disabled ? 'disabled' : 'active' %></dd>
+      <dt>Member since</dt><dd><%= dt(item.createdAt) || '—' %></dd>
+      <dt>Last login</dt><dd><%= dt(item.lastLoginAt) || '—' %></dd>
+    </dl>
+    <p class="muted" style="margin-bottom:0">Your role can only be changed by an administrator under <a href="/users">Users</a>.</p>
+  </div>
+  <div>
+    <div class="card" id="password">
+      <h2>Change password</h2>
+      <form method="post" action="/profile/password" class="form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label>Current password <input type="password" name="currentPassword" required autocomplete="current-password"></label>
+        <label>New password <input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+        <label>Confirm new password <input type="password" name="confirmPassword" minlength="8" required autocomplete="new-password"></label>
+        <button class="btn btn-primary">Set new password</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Your workspace</h2>
+      <p class="muted">Your post-login landing page and account shortcuts live in Settings; allowed website domains are managed under Sites.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn" href="/settings">Settings</a>
+        <a class="btn" href="/sites">Sites</a>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

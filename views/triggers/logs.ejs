@@ -1,13 +1,13 @@
 <%- include('../partials/head', { title }) %>
 <div class="page-head">
-  <h1>Postback logs <% if (trigger) { %><span class="muted">· <%= trigger.name %></span><% } %><% if (baseQuery.clickId) { %><span class="muted">· click <code><%= baseQuery.clickId %></code></span><% } %></h1>
-  <div><% if (trigger || baseQuery.clickId) { %><a class="btn" href="/triggers/logs">All logs</a><% } %> <a class="btn" href="/triggers">Triggers</a></div>
+  <h1>Post back logs <% if (trigger) { %><span class="muted">· <%= trigger.name %></span><% } %><% if (baseQuery.clickId) { %><span class="muted">· click <code><%= baseQuery.clickId %></code></span><% } %></h1>
+  <div><% if (trigger || baseQuery.clickId) { %><a class="btn" href="/triggers/logs">All logs</a><% } %> <a class="btn" href="/triggers">Post back</a></div>
 </div>
 <div class="table-wrap">
 <table class="table">
-  <thead><tr><th>Time</th><th>Trigger</th><th>Click</th><th class="num">Attempt</th><th>Result</th><th>Request</th><th class="num">ms</th><th></th></tr></thead>
+  <thead><tr><th>Time</th><th>Post back</th><th>Click</th><th class="num">Attempt</th><th>Result</th><th>Request</th><th class="num">ms</th><th></th></tr></thead>
   <tbody>
-  <% if (rows.length === 0) { %><tr><td colspan="8" class="muted">No postbacks fired yet.</td></tr><% } %>
+  <% if (rows.length === 0) { %><tr><td colspan="8" class="muted">No post backs fired yet.</td></tr><% } %>
   <% for (const l of rows) { %>
     <tr>
       <td class="muted" style="white-space:nowrap"><%= dt(l.createdAt) %></td>

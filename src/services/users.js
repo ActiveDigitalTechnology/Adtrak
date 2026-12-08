@@ -6,6 +6,26 @@ import { HttpError } from '../lib/http.js';
 const col = () => getDb().collection('users');
 export const ROLES = ['admin', 'user'];
 
+/** Pages a user can pick as their post-login landing page (Settings). */
+export const DEFAULT_PAGES = [
+  { href: '/reports', label: 'Reports overview' },
+  { href: '/campaigns', label: 'Campaigns' },
+  { href: '/landers', label: 'Landing pages' },
+  { href: '/offers', label: 'Offers' },
+  { href: '/sources', label: 'Traffic sources' },
+  { href: '/sites', label: 'Sites' },
+  { href: '/triggers', label: 'Post back' },
+  { href: '/clicklog', label: 'Clicklog' },
+  { href: '/conversions', label: 'Conversions' },
+  { href: '/exports', label: 'Exports' },
+  { href: '/integration', label: 'Integration' },
+];
+export const DEFAULT_PAGE_HREFS = DEFAULT_PAGES.map((p) => p.href);
+
+export function validDefaultPage(user) {
+  return user && DEFAULT_PAGE_HREFS.includes(user.defaultPage) ? user.defaultPage : '/reports';
+}
+
 function norm(email) {
   return String(email || '').trim().toLowerCase();
 }
@@ -45,6 +65,7 @@ export async function create({ email, name = '', role = 'user', password }) {
     passwordHash: await bcrypt.hash(password, 10),
     role,
     disabled: false,
+    defaultPage: '/reports',
     createdAt: now,
     updatedAt: now,
     lastLoginAt: null,
@@ -86,6 +107,14 @@ export async function resetPassword(id, password) {
   const existing = await getById(id);
   if (!existing) throw new HttpError(404, 'User not found');
   await col().doc(id).update({ passwordHash: await bcrypt.hash(password, 10), updatedAt: Date.now() });
+}
+
+export async function updatePreferences(id, { defaultPage }) {
+  const existing = await getById(id);
+  if (!existing) throw new HttpError(404, 'User not found');
+  if (!DEFAULT_PAGE_HREFS.includes(defaultPage)) throw new HttpError(400, 'Invalid landing page');
+  await col().doc(id).update({ defaultPage, updatedAt: Date.now() });
+  return getById(id);
 }
 
 export async function verifyLogin(email, password) {
