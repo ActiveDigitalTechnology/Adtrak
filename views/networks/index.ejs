@@ -1,0 +1,23 @@
+<%- include('../partials/head', { title }) %>
+<div class="page-head"><h1>Affiliate Networks</h1><% if (user.role === 'admin') { %><a class="btn btn-primary" href="/networks/new">New network</a><% } %></div>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Name</th><th>Domain</th><th>Currency</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  <% if (rows.length === 0) { %><tr><td colspan="5" class="muted">No affiliate networks yet. Create one to organize your offers.</td></tr><% } %>
+  <% for (const n of rows) { %>
+    <tr>
+      <td><a href="/networks/<%= n.id %>"><%= n.name %></a></td>
+      <td><code><%= n.domain || '—' %></code></td>
+      <td><%= n.currency %></td>
+      <td><span class="badge badge-<%= n.status %>"><%= n.status %></span></td>
+      <td class="actions">
+        <a class="btn btn-sm" href="/networks/<%= n.id %>">Open</a>
+        <% if (user.role === 'admin') { %><a class="btn btn-sm" href="/networks/<%= n.id %>/edit">Edit</a><% } %>
+      </td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/foot') %>

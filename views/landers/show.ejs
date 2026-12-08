@@ -10,16 +10,11 @@
 <div class="card">
   <dl class="kv">
     <dt>URL</dt><dd><a href="<%= item.url %>" target="_blank" rel="noopener"><%= item.url %></a></dd>
+    <dt>Tags</dt><dd><% if (item.tags && item.tags.length) { %><% for (const t of item.tags) { %><span class="badge" style="background:#eef2ff;color:#4f46e5;margin-right:4px"><%= t %></span><% } %><% } else { %><span class="muted">—</span><% } %></dd>
     <dt>Status</dt><dd><span class="badge badge-<%= item.status %>"><%= item.status %></span></dd>
     <dt>Created</dt><dd><%= dt(item.createdAt) %></dd>
     <dt>Updated</dt><dd><%= dt(item.updatedAt) %></dd>
   </dl>
-  <% if (item.notes) { %>
-  <div style="margin-top:12px">
-    <strong>Notes</strong>
-    <pre class="notes"><%= item.notes %></pre>
-  </div>
-  <% } %>
 </div>
 
 <h2 style="margin-top:24px">Usage</h2>

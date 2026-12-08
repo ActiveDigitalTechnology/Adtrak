@@ -26,6 +26,8 @@ import { qaRouter } from './routes/qa.js';
 import { integrationRouter } from './routes/integration.js';
 import { landersRouter } from './routes/landers.js';
 import { accountRouter } from './routes/account.js';
+import { networksRouter } from './routes/networks.js';
+import { campaignLinksRouter } from './routes/campaignLinks.js';
 import * as users from './services/users.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,12 +37,12 @@ export const NAV = [
   { href: '/campaigns', label: 'Campaigns' },
   { href: '/landers', label: 'Landing pages' },
   { href: '/offers', label: 'Offers' },
+  { href: '/networks', label: 'Affiliate Networks' },
   { href: '/sources', label: 'Traffic sources' },
   { href: '/sites', label: 'Sites' },
   { href: '/triggers', label: 'Postback' },
   { href: '/integration', label: 'Integration' },
   { href: '/qa', label: 'QA', role: 'admin' },
-  { href: '/users', label: 'Users', role: 'admin' },
   {
     label: 'Reports',
     children: [
@@ -115,8 +117,10 @@ export function createApp() {
   app.get('/', (req, res) => res.redirect(users.validDefaultPage(req.user)));
   app.use('/reports', reportsRouter);
   app.use('/campaigns', campaignsRouter);
+  app.use('/campaign-links', campaignLinksRouter);
   app.use('/landers', landersRouter);
   app.use('/offers', offersRouter);
+  app.use('/networks', networksRouter);
   app.use('/sources', sourcesRouter);
   app.use('/triggers', triggersRouter);
   app.use('/postback-logs', postbackLogsRouter);

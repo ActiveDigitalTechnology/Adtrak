@@ -1,0 +1,28 @@
+<%- include('../partials/head', { title }) %>
+<div class="page-head"><h1><%= title %></h1><a class="btn" href="/networks">Back</a></div>
+<form method="post" action="<%= isNew ? '/networks' : '/networks/' + item.id %>" class="form">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="card">
+    <div class="row">
+      <label>Name <input type="text" name="name" value="<%= item.name || '' %>" required maxlength="80"></label>
+      <label>Currency
+        <select name="currency"><% for (const c of ['USD', 'EUR', 'GBP', 'CAD', 'AUD']) { %><option value="<%= c %>" <%= item.currency === c ? 'selected' : '' %>><%= c %></option><% } %></select>
+      </label>
+      <label>Status
+        <select name="status"><% for (const s of statuses) { %><option value="<%= s %>" <%= item.status === s ? 'selected' : '' %>><%= s %></option><% } %></select>
+      </label>
+    </div>
+    <label>Domain <input type="url" name="domain" value="<%= item.domain || '' %>" placeholder="https://network.example.com" style="width:100%">
+      <span class="hint">Base domain of the affiliate network (for reference).</span></label>
+    <label>Postback URL template <input type="url" name="postbackUrl" value="<%= item.postbackUrl || '' %>" placeholder="https://network.example.com/postback?clickid={clickid}&payout={payout}&status={status}" style="width:100%">
+      <span class="hint">Example postback URL. Macros: {clickid}, {payout}, {status}, {txid}, {sub1}...{sub5}.</span></label>
+  </div>
+  <button class="btn btn-primary"><%= isNew ? 'Create network' : 'Save changes' %></button>
+</form>
+<% if (!isNew) { %>
+<form method="post" action="/networks/<%= item.id %>/delete" class="js-confirm" data-confirm="Delete this affiliate network? Offers using it will be unlinked." style="margin-top:12px">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <button class="btn btn-danger">Delete network</button>
+</form>
+<% } %>
+<%- include('../partials/foot') %>

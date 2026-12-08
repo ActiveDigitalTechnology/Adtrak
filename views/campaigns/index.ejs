@@ -17,6 +17,7 @@
       <td class="num"><%= money(s.revenue || 0) %></td>
       <td class="actions">
         <a class="btn btn-sm" href="/campaigns/<%= c.id %>">Open</a>
+        <a class="btn btn-sm" href="/campaign-links/<%= c.id %>">Links</a>
         <% if (user.role === 'admin') { %><a class="btn btn-sm" href="/campaigns/<%= c.id %>/edit">Edit</a><% } %>
       </td>
     </tr>

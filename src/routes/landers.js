@@ -10,7 +10,7 @@ landersRouter.get('/', async (req, res) => {
 });
 
 landersRouter.get('/new', async (req, res) => {
-  const item = { name: '', url: '', notes: '', status: 'active' };
+  const item = { name: '', url: '', tags: [], status: 'active' };
   res.render('landers/form', { title: 'New landing page', isNew: true, item, statuses: landers.STATUSES });
 });
 

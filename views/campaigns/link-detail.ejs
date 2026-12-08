@@ -1,0 +1,76 @@
+<%- include('../partials/head', { title }) %>
+<div class="page-head">
+  <h1>Links: <%= item.name %> <span class="badge badge-<%= item.status %>"><%= item.status %></span></h1>
+  <div><a class="btn" href="/campaign-links">All campaigns</a> <a class="btn" href="/campaigns/<%= item.id %>">Campaign details</a></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Click URL (tracking link)</h2>
+    <p class="muted">Use this URL in your traffic source as the destination/tracking URL. Replace macros with the source's tokens.</p>
+    <div class="copy-row">
+      <input type="text" value="<%= clickUrl %>" readonly id="clickUrl">
+      <button class="btn js-copy" data-target="#clickUrl">Copy</button>
+    </div>
+    <% if (source && source.params) { %>
+    <h3 style="margin-top:20px">Parameter macros for your traffic source</h3>
+    <table class="table">
+      <thead><tr><th>Field</th><th>Query param name</th><th>Source token (macro)</th></tr></thead>
+      <tbody>
+        <% for (const [key, p] of Object.entries(source.params)) { if (!p.name) continue; %>
+        <tr>
+          <td><code><%= key %></code></td>
+          <td><%= p.name %></td>
+          <td><code><%= p.token || '—' %></code></td>
+        </tr>
+        <% } %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2>Postback URL (for affiliate network)</h2>
+    <p class="muted">Give this URL to your affiliate network. They will call it when a conversion happens.</p>
+    <div class="copy-row">
+      <input type="text" value="<%= postbackUrl %>" readonly id="postbackUrl">
+      <button class="btn js-copy" data-target="#postbackUrl">Copy</button>
+    </div>
+    <h3 style="margin-top:20px">Available macros for postback</h3>
+    <table class="table">
+      <thead><tr><th>Macro</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>{clickid}</code></td><td>Adtrak's click ID (ULID) — required</td></tr>
+        <tr><td><code>{payout}</code></td><td>Conversion payout amount</td></tr>
+        <tr><td><code>{status}</code></td><td>Conversion status (e.g. sale, lead)</td></tr>
+        <tr><td><code>{txid}</code></td><td>Transaction ID from the network</td></tr>
+        <tr><td><code>{sub1}</code>…<code>{sub5}</code></td><td>Custom sub-IDs passed on the click (t1…t5)</td></tr>
+        <tr><td><code>{external_id}</code></td><td>Traffic source's click ID (for triggers)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Campaign configuration</h2>
+    <dl class="kv">
+      <dt>Key</dt><dd><code><%= item.key %></code></dd>
+      <dt>Traffic source</dt><dd><%= source ? source.name : '—' %></dd>
+      <dt>Cost model</dt><dd><code><%= item.costModel || 'cpc' %></code></dd>
+      <dt><%= (item.costModel === 'cpm') ? 'CPM' : 'CPC' %></dt><dd><%= money((item.costModel === 'cpm') ? item.costPerMille : item.costPerClick, 4) %></dd>
+      <dt>Postback token</dt><dd><%= item.postbackToken ? 'Required (' + item.postbackToken + ')' : 'Not required' %></dd>
+      <dt>Landing pages</dt><dd><% if (item.landers && item.landers.length) { %><% for (const l of item.landers) { %><span class="badge" style="background:#eef2ff;color:#4f46e5;margin-right:4px"><%= l.landerId || 'direct' %> (w:<%= l.weight %>)</span><% } %><% } else { %><span class="muted">Direct to offers</span><% } %></dd>
+      <dt>Offers</dt><dd><%= (item.offers || []).length %></dd>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h2>Example: Complete flow</h2>
+    <pre class="small code-snippet" style="font-size:12px"><%= clickUrl %>?clickid=SUBID_FROM_SOURCE&msclkid=BING_CLICK_ID
+
+→ Visitor lands on offer/landing page with tracking params
+→ Visitor converts on affiliate network
+→ Network calls postback:
+<%= postbackUrl %>.replace('{clickid}', 'SE_FROM_CLICK').replace('{payout}', '5.00').replace('{status}', 'sale').replace('{txid}', 'TX123')</pre>
+  </div>
+</div>
+<%- include('../partials/foot') %>

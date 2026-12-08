@@ -75,6 +75,58 @@ export const PRESETS = {
       t5: { name: 't5', token: '{{site_source_name}}' },
     },
   },
+  google: {
+    label: 'Google Ads',
+    costModel: 'cpc',
+    params: {
+      clickid: { name: 'gclid', token: '{gclid}', hideInUrl: true },
+      cost: { name: 'cost', token: '' },
+      t1: { name: 'campaignid', token: '{campaignid}' },
+      t2: { name: 'adgroupid', token: '{adgroupid}' },
+      t3: { name: 'keyword', token: '{keyword}' },
+      t4: { name: 'device', token: '{device}' },
+      t5: { name: 'matchtype', token: '{matchtype}' },
+    },
+  },
+  tiktok: {
+    label: 'TikTok Ads',
+    costModel: 'cpc',
+    params: {
+      clickid: { name: 'clickid', token: '{clickid}' },
+      cost: { name: 'cost', token: '' },
+      t1: { name: 'campaign_id', token: '{campaign_id}' },
+      t2: { name: 'adgroup_id', token: '{adgroup_id}' },
+      t3: { name: 'ad_id', token: '{ad_id}' },
+      t4: { name: 'placement', token: '{placement}' },
+      t5: { name: 'os', token: '{os}' },
+    },
+  },
+  twitter: {
+    label: 'X (Twitter) Ads',
+    costModel: 'cpc',
+    params: {
+      clickid: { name: 'clickid', token: '{click_id}' },
+      cost: { name: 'cost', token: '' },
+      t1: { name: 'campaign_id', token: '{campaign_id}' },
+      t2: { name: 'line_item_id', token: '{line_item_id}' },
+      t3: { name: 'promoted_tweet_id', token: '{promoted_tweet_id}' },
+      t4: { name: 'placement', token: '{placement}' },
+      t5: { name: 'device', token: '{device}' },
+    },
+  },
+  snapchat: {
+    label: 'Snapchat Ads',
+    costModel: 'cpc',
+    params: {
+      clickid: { name: 'clickid', token: '{click_id}' },
+      cost: { name: 'cost', token: '' },
+      t1: { name: 'campaign_id', token: '{campaign_id}' },
+      t2: { name: 'adset_id', token: '{adset_id}' },
+      t3: { name: 'ad_id', token: '{ad_id}' },
+      t4: { name: 'placement', token: '{placement}' },
+      t5: { name: 'device', token: '{device}' },
+    },
+  },
 };
 
 function normalize(row) {

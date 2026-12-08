@@ -26,7 +26,7 @@ export async function mapById(ids) {
 function fromBody(body) {
   return {
     name: String(body.name || '').trim(),
-    network: String(body.network || '').trim().slice(0, 80),
+    networkId: String(body.networkId || '').trim() || null,
     url: String(body.url || '').trim(),
     payout: Number(body.payout) || 0,
     currency: String(body.currency || 'USD').trim().toUpperCase().slice(0, 3) || 'USD',
@@ -36,16 +36,21 @@ function fromBody(body) {
   };
 }
 
-function validate(data) {
+async function validate(data) {
   if (!data.name || data.name.length > 80) throw new HttpError(400, 'Name is required (max 80 chars)');
   if (!/^https?:\/\/.+/i.test(data.url)) throw new HttpError(400, 'URL must start with http:// or https://');
   if (data.payout < 0) throw new HttpError(400, 'Payout cannot be negative');
   if (!STATUSES.includes(data.status)) throw new HttpError(400, 'Invalid status');
+  if (data.networkId) {
+    const db = getDb();
+    const network = toObj(await db.collection('networks').doc(data.networkId).get());
+    if (!network) throw new HttpError(400, 'Invalid affiliate network');
+  }
 }
 
 export async function create(body) {
   const data = fromBody(body);
-  validate(data);
+  await validate(data);
   const now = Date.now();
   const ref = await col().add({ ...data, createdAt: now, updatedAt: now });
   return getById(ref.id);
@@ -54,7 +59,7 @@ export async function create(body) {
 export async function update(id, body) {
   if (!(await getById(id))) throw new HttpError(404, 'Offer not found');
   const data = fromBody(body);
-  validate(data);
+  await validate(data);
   await col().doc(id).update({ ...data, updatedAt: Date.now() });
   invalidateBundles();
   return getById(id);

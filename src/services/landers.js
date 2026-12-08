@@ -6,6 +6,11 @@ import { invalidateBundles } from './campaigns.js';
 const col = () => getDb().collection('landers');
 export const STATUSES = ['active', 'paused', 'archived'];
 
+function parseTags(input) {
+  if (!input) return [];
+  return String(input).split(',').map((s) => s.trim()).filter(Boolean).slice(0, 20);
+}
+
 export async function list({ includeArchived = true } = {}) {
   let rows = toList(await col().get());
   if (!includeArchived) rows = rows.filter((r) => r.status !== 'archived');
@@ -27,7 +32,7 @@ function fromBody(body) {
   return {
     name: String(body.name || '').trim(),
     url: String(body.url || '').trim(),
-    notes: String(body.notes || '').trim(),
+    tags: parseTags(body.tags),
     status: body.status || 'active',
   };
 }
