@@ -63,10 +63,10 @@ export function appendTracking(url, click, param = 'se') {
   return u.toString();
 }
 
-/** QA page runs tag their traffic with ?adlex_qa=<runId> so results can be counted and cleaned up. */
+/** QA page runs tag their traffic with ?adtrak_qa=<runId> so results can be counted and cleaned up. */
 const QA_RE = /^qa_[A-Za-z0-9]{6,40}$/;
 export function qaTag(query) {
-  const v = str(query.adlex_qa, 44);
+  const v = str(query.adtrak_qa, 44);
   return QA_RE.test(v) ? { qaRun: v } : {};
 }
 

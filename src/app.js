@@ -52,7 +52,7 @@ export function createApp() {
   app.set('view engine', 'ejs');
   app.set('views', path.join(root, 'views'));
   app.set('query parser', 'simple');
-  Object.assign(app.locals, helpers, { nav: NAV, baseUrl: config.baseUrl, appName: 'AdLex' });
+  Object.assign(app.locals, helpers, { nav: NAV, baseUrl: config.baseUrl, appName: 'Adtrak' });
 
   // Security headers via helmet
   app.use(helmet({

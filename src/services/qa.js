@@ -9,7 +9,7 @@
  *   http    — no browser: follow the campaign redirect and send the brand-click conversion directly.
  *             Tests adlex only, not the website's JavaScript.
  *
- * All test traffic carries ?adlex_qa=<runId>; clicks and conversions keep it as `qaRun`, which is
+ * All test traffic carries ?adtrak_qa=<runId>; clicks and conversions keep it as `qaRun`, which is
  * how results are counted and how the test data is deleted afterwards.
  */
 import { getDb } from '../db/index.js';
@@ -154,7 +154,7 @@ function emptyProgress() {
  */
 export function visitUrl(run, id, n) {
   const extra = run.extraParams.replace(/\{rand\}/g, () => randomToken(4)).replace(/\{n\}/g, String(n));
-  const qs = [extra, `adlex_qa=${encodeURIComponent(id)}`].filter(Boolean).join('&');
+  const qs = [extra, `adtrak_qa=${encodeURIComponent(id)}`].filter(Boolean).join('&');
   if (run.startAt === 'site') return run.landingUrl + (run.landingUrl.includes('?') ? '&' : '?') + qs;
   return `${config.baseUrl}/click/${run.campaignKey}?${qs}`;
 }

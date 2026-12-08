@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="public/favicon.svg" width="72" alt="AdLex logo">
+<img src="public/favicon.svg" width="72" alt="Adtrak logo">
 
-# AdLex
+# Adtrak
 
 **A lightweight, self-hosted affiliate tracker in the spirit of Binom.**<br>
 Campaigns · Offers · Traffic sources · Website tracking · Brand clicks · Conversion postbacks · Offline-conversion CSV · Triggers · Reports · QA load tests
@@ -14,7 +14,7 @@ Campaigns · Offers · Traffic sources · Website tracking · Brand clicks · Co
 [![Deploy](https://img.shields.io/badge/deploy-AWS%20Elastic%20Beanstalk-FF9900?logo=amazonaws&logoColor=white)](#deploy-to-aws-elastic-beanstalk)
 [![Database](https://img.shields.io/badge/data-Firestore--style%20adapter-FFCA28?logo=firebase&logoColor=black)](#data-layer)
 
-<img src="docs/screenshots/reports.png" alt="AdLex reports dashboard" width="900">
+<img src="docs/screenshots/reports.png" alt="Adtrak reports dashboard" width="900">
 
 </div>
 
@@ -22,7 +22,7 @@ Campaigns · Offers · Traffic sources · Website tracking · Brand clicks · Co
 
 ## Table of contents
 
-- [Why AdLex](#why-adlex)
+- [Why Adtrak](#why-adtrak)
 - [Features](#features)
 - [How tracking works](#how-tracking-works)
 - [Screenshots](#screenshots)
@@ -35,11 +35,11 @@ Campaigns · Offers · Traffic sources · Website tracking · Brand clicks · Co
   - [5. Add a trigger (postback to the traffic source)](#5-add-a-trigger-postback-to-the-traffic-source)
   - [6. Read the reports](#6-read-the-reports)
 - [Macros](#macros)
-- [Adding AdLex to a website](#adding-adlex-to-a-website)
+- [Adding Adtrak to a website](#adding-adtrak-to-a-website)
 - [Public endpoints](#public-endpoints)
 - [Website tracking (many sites)](#website-tracking-many-sites)
   - [db.bestoffers.biz compatibility (classic flow)](#dbbestoffersbiz-compatibility-classic-flow)
-  - [Redirect-first (Bing → AdLex campaign → your site)](#redirect-first-bing--adlex-campaign--your-site)
+  - [Redirect-first (Bing → Adtrak campaign → your site)](#redirect-first-bing--adtrak-campaign--your-site)
   - [QA page (load test)](#qa-page-load-test)
   - [Event bus: direct or Kafka](#event-bus-direct-or-kafka)
 - [Roles](#roles)
@@ -51,9 +51,9 @@ Campaigns · Offers · Traffic sources · Website tracking · Brand clicks · Co
 
 ---
 
-## Why AdLex
+## Why Adtrak
 
-Commercial trackers are heavy and expensive for a handful of campaigns. AdLex gives you the core loop, split-testing offers, matching conversions back to clicks, and telling your traffic source about them, in one small Node.js app with no build step and four runtime dependencies (plus optional Kafka and headless-Chrome drivers). It also works as the tracker behind your own websites: landing sessions, brand clicks and offline-conversion uploads to Google / Microsoft Ads.
+Commercial trackers are heavy and expensive for a handful of campaigns. Adtrak gives you the core loop, split-testing offers, matching conversions back to clicks, and telling your traffic source about them, in one small Node.js app with no build step and four runtime dependencies (plus optional Kafka and headless-Chrome drivers). It also works as the tracker behind your own websites: landing sessions, brand clicks and offline-conversion uploads to Google / Microsoft Ads.
 
 ## Features
 
@@ -80,7 +80,7 @@ sequenceDiagram
     autonumber
     participant TS as Traffic source
     participant V as Visitor
-    participant A as AdLex
+    participant A as Adtrak
     participant N as Affiliate network
 
     TS->>V: Ad with campaign URL<br/>/click/KEY?clickid=${SUBID}&cost=${COST}
@@ -94,9 +94,9 @@ sequenceDiagram
     A->>TS: Trigger: GET https://source/pb?visitor_id={external_id}&payout={payout}
 ```
 
-Two ids matter and AdLex never confuses them:
+Two ids matter and Adtrak never confuses them:
 
-- `{clickid}` is **AdLex's** click id. Put it in offer URLs so the network can send it back.
+- `{clickid}` is **Adtrak's** click id. Put it in offer URLs so the network can send it back.
 - `{external_id}` is the **traffic source's** click id, read from the mapped query param. Use it in triggers so the source can attribute the conversion.
 
 ## Screenshots
@@ -129,7 +129,7 @@ Two ids matter and AdLex never confuses them:
 Requires Node.js 22 or newer.
 
 ```bash
-git clone <this repo> adlex && cd adlex
+git clone <this repo> adtrak && cd adtrak
 npm install
 cp .env.example .env          # set ADMIN_EMAIL and ADMIN_PASSWORD
 npm run seed                  # optional demo data (run while the server is stopped)
@@ -151,7 +151,7 @@ scripts/simulate.sh <campaignKey> 20 2     # 20 clicks, 2 postbacks
 
 **Traffic sources → New source** (or use the **+ PropellerAds** / **+ Facebook** shortcuts).
 
-For each field, set the **query param name** AdLex should read on `/click`, and the **source token** the source substitutes when it builds the URL. Choose the cost model:
+For each field, set the **query param name** Adtrak should read on `/click`, and the **source token** the source substitutes when it builds the URL. Choose the cost model:
 
 | Cost model | Meaning |
 |---|---|
@@ -225,7 +225,7 @@ Usable in offer URLs, trigger URLs and trigger bodies. Values are URL-encoded (o
 
 | Macro | Value |
 |---|---|
-| `{clickid}` | AdLex click id |
+| `{clickid}` | Adtrak click id |
 | `{external_id}` | traffic source's click id |
 | `{campaign_id}` `{campaign_name}` `{campaign_key}` | campaign |
 | `{source_id}` `{source_name}` | traffic source |
@@ -240,11 +240,11 @@ Usable in offer URLs, trigger URLs and trigger bodies. Values are URL-encoded (o
 | `{ip}` `{country}` `{ua}` `{referer}` | visitor |
 | `{timestamp}` `{date}` | event time (ms) and `YYYY-MM-DD` |
 
-## Adding AdLex to a website
+## Adding Adtrak to a website
 
-The **Integration** page (top menu) has step-by-step instructions and three copy-paste scripts with this AdLex's address filled in (sources: `src/integration/*.html`):
+The **Integration** page (top menu) has step-by-step instructions and three copy-paste scripts with this Adtrak's address filled in (sources: `src/integration/*.html`):
 
-1. **Session** (`<head>`): keeps the landing params in cookies and gets the click id `se` — from `?se=` when the visitor came through an AdLex campaign link, otherwise from `/se/` (add `click=<campaign key>` to the landing URL to count it under a campaign).
+1. **Session** (`<head>`): keeps the landing params in cookies and gets the click id `se` — from `?se=` when the visitor came through an Adtrak campaign link, otherwise from `/se/` (add `click=<campaign key>` to the landing URL to count it under a campaign).
 2. **Link tokens**: fills `{se}`, `{clickId}`, `{keyword}` … (or `%7B…%7D`) in link URLs after load, including links rendered later, and again when `se` arrives.
 3. **Brand clicks**: a click on a link with `brand=` sends a `brandclick` conversion via `sendBeacon`; the link is never blocked.
 
@@ -267,10 +267,10 @@ Everything else requires a login.
 
 ## Website tracking (many sites)
 
-AdLex can act as the tracker behind any number of websites. For the bestoffers CMS it replaces `db.bestoffers.biz`: pick it in the CMS admin (Tracking server + Flow), or point the old domain at AdLex; the original `session.js` / `brand-click.js` keep working. New sites use the scripts from the **Integration** page.
+Adtrak can act as the tracker behind any number of websites. For the bestoffers CMS it replaces `db.bestoffers.biz`: pick it in the CMS admin (Tracking server + Flow), or point the old domain at Adtrak; the original `session.js` / `brand-click.js` keep working. New sites use the scripts from the **Integration** page.
 
 ```
-site JS ──GET /se/?gclid=…&campaignid=…──▶ AdLex answers the clickid (ULID) immediately → cookie `se`
+site JS ──GET /se/?gclid=…&campaignid=…──▶ Adtrak answers the clickid (ULID) immediately → cookie `se`
 offer links: …?sub1={se}                  (the network sends it back in its postback)
 site JS ──brand click──────────────────────▶ brandclick conversion
 network ──/postback?clickid={sub1}&payout=…&token=…──▶ conversion → triggers → offline CSV exports
@@ -284,7 +284,7 @@ network ──/postback?clickid={sub1}&payout=…&token=…──▶ conversion 
 
 ### db.bestoffers.biz compatibility (classic flow)
 
-AdLex answers the same URLs as the old PHP tracker (github.com/allimist/ads-tracker), so the original site scripts, network postbacks and scheduled imports only need the domain changed:
+Adtrak answers the same URLs as the old PHP tracker (github.com/allimist/ads-tracker), so the original site scripts, network postbacks and scheduled imports only need the domain changed:
 
 | URL | Behaviour |
 |---|---|
@@ -294,26 +294,26 @@ AdLex answers the same URLs as the old PHP tracker (github.com/allimist/ads-trac
 | `/pc/up/?code=…` | the export whose **Legacy code** matches; the *Legacy /pc/up* preset reproduces the old file (Google header, `+0000` times, name = `event_name` → per-brand name → default) |
 | `/se/export`, `/pc/export` `?code&date_from&date_to` | raw CSV dumps with the old column names; code = `LEGACY_REPORT_CODE` |
 
-In the bestoffers CMS, pick the AdLex server and **Flow = Classic**: it serves the unchanged `session.js` / `brand-click.js` with the AdLex address. The QA page's **Start at: Site URL** tests this flow.
+In the bestoffers CMS, pick the Adtrak server and **Flow = Classic**: it serves the unchanged `session.js` / `brand-click.js` with the Adtrak address. The QA page's **Start at: Site URL** tests this flow.
 
-### Redirect-first (Bing → AdLex campaign → your site)
+### Redirect-first (Bing → Adtrak campaign → your site)
 
 For ad platforms that send the visitor through a tracking template (Microsoft Ads without parallel tracking), a normal campaign can land on your own site and hand it the click:
 
 1. Traffic source with the **Bing** preset (`msclkid`, `{CampaignId}` → t1, `{AdGroupId}` → t2, …).
 2. Offer = the landing page URL, with **Append tracking to the landing URL** on. The redirect becomes `https://site/page?se=<clickid>&t1=…&t2=…&msclkid=…`; the param name (`se`) is configurable per offer.
-3. Campaign with **Allow `?lp=` landing override** to use one campaign for many pages: tracking template `https://adlex.example/click/KEY?lp={lpurl}&msclkid={msclkid}&CampaignId={CampaignId}…`. `lp` is only honored for domains listed under Sites.
+3. Campaign with **Allow `?lp=` landing override** to use one campaign for many pages: tracking template `https://adtrak.example/click/KEY?lp={lpurl}&msclkid={msclkid}&CampaignId={CampaignId}…`. `lp` is only honored for domains listed under Sites.
 
 The bestoffers CMS keeps `se` and `t1…t20` in cookies and fills `{se}` `{t1}` … in offer links. Visits that arrive without `se` (e.g. Google Ads, where parallel tracking skips the redirect) still get an id from `/se/`, so both flows work side by side.
 
 ### QA page (load test)
 
-**QA** (admin only) sends waves of test visitors through a campaign link or straight to a site URL (classic flow / integration scripts), e.g. 10 visitors every 3 s for 30 s, optionally clicks a brand link on the landing site after N seconds, then compares what AdLex stored (clicks, `brandclick` conversions, per brand) with what the visitors did. It waits for each brand-click report to actually leave the browser, and picks products at random.
+**QA** (admin only) sends waves of test visitors through a campaign link or straight to a site URL (classic flow / integration scripts), e.g. 10 visitors every 3 s for 30 s, optionally clicks a brand link on the landing site after N seconds, then compares what Adtrak stored (clicks, `brandclick` conversions, per brand) with what the visitors did. It waits for each brand-click report to actually leave the browser, and picks products at random.
 
-- **Browser mode**: real headless Google Chrome via `playwright-core` (optional dependency, uses the installed Chrome). Each visitor gets its own browser context (fresh cookies, like an incognito window), so the website's own scripts run. Requests to anything other than AdLex and registered Sites are blocked, so affiliate networks never see test clicks.
+- **Browser mode**: real headless Google Chrome via `playwright-core` (optional dependency, uses the installed Chrome). Each visitor gets its own browser context (fresh cookies, like an incognito window), so the website's own scripts run. Requests to anything other than Adtrak and registered Sites are blocked, so affiliate networks never see test clicks.
 - **HTTP mode**: no browser; makes the same requests (redirect or `/se/`, then the brand-click report) directly. Works on servers without Chrome, but doesn't test the site's JavaScript.
-- Test traffic carries `?adlex_qa=<runId>` (stored as `qaRun`); **Delete test data** removes a run's clicks and conversions.
-- Requests from the AdLex machine itself aren't rate limited (only when there's no `X-Forwarded-For`); through a proxy the test visitors share one IP and hit `COLLECT_RATE_PER_MIN`.
+- Test traffic carries `?adtrak_qa=<runId>` (stored as `qaRun`); **Delete test data** removes a run's clicks and conversions.
+- Requests from the Adtrak machine itself aren't rate limited (only when there's no `X-Forwarded-For`); through a proxy the test visitors share one IP and hit `COLLECT_RATE_PER_MIN`.
 - A run interrupted by a restart is marked failed on the next start.
 
 ### Event bus: direct or Kafka
@@ -354,7 +354,7 @@ All settings come from environment variables (a local `.env` is loaded automatic
 | `BUS_FLUSH_MS` `BUS_BATCH` | `500` `500` | Batch interval / size for writing events |
 | `CONSUME_IN_WEB` | `1` for direct | With Kafka, also consume in the web process (no worker) |
 | `KAFKA_BROKERS` | `localhost:9092` | Comma-separated brokers |
-| `KAFKA_TOPIC` `KAFKA_GROUP` | `adlex.events` `adlex-ingest` | Topic and consumer group |
+| `KAFKA_TOPIC` `KAFKA_GROUP` | `adtrak.events` `adtrak-ingest` | Topic and consumer group |
 | `KAFKA_SSL` `KAFKA_SASL_MECHANISM` `KAFKA_SASL_USERNAME` `KAFKA_SASL_PASSWORD` | | TLS / SASL (`plain`, `scram-sha-256`, `scram-sha-512`) |
 | `COLLECT_RATE_PER_MIN` | `120` | `/se/`, `/pc/` and brand-click requests per IP per minute |
 | `LEGACY_REPORT_CODE` | | Code for `/se/export` and `/pc/export`; empty = disabled |
@@ -381,11 +381,11 @@ To move to Firebase: implement `createFirestoreStore()` in `src/db/firestoreStor
 Platform: **Node.js 22 on 64bit Amazon Linux 2023**, single instance.
 
 ```bash
-eb init adlex --platform "Node.js 22 running on 64bit Amazon Linux 2023" --region eu-central-1
-eb create adlex-prod --single
+eb init adtrak --platform "Node.js 22 running on 64bit Amazon Linux 2023" --region eu-central-1
+eb create adtrak-prod --single
 eb setenv SESSION_SECRET=$(openssl rand -hex 32) \
           ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='choose-a-strong-one' \
-          BASE_URL=http://adlex-prod.eu-central-1.elasticbeanstalk.com
+          BASE_URL=http://adtrak-prod.eu-central-1.elasticbeanstalk.com
 eb open
 ```
 
