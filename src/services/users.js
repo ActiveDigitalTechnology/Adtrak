@@ -12,7 +12,7 @@ export const DEFAULT_PAGES = [
   { href: '/campaigns', label: 'Campaigns' },
   { href: '/landers', label: 'Landing pages' },
   { href: '/offers', label: 'Offers' },
-  { href: '/sources', label: 'Traffic sources' },
+  { href: '/sources', label: 'Traffic Sources' },
   { href: '/sites', label: 'Sites' },
   { href: '/triggers', label: 'Postback' },
   { href: '/clicklog', label: 'Clicklog' },
@@ -21,6 +21,18 @@ export const DEFAULT_PAGES = [
   { href: '/integration', label: 'Integration' },
 ];
 export const DEFAULT_PAGE_HREFS = DEFAULT_PAGES.map((p) => p.href);
+
+/** Available UI themes. */
+export const THEMES = [
+  { id: 'default', label: 'Default (Dark Gold)' },
+  { id: 'neon', label: 'Neon Cyberpunk' },
+  { id: 'futuristic', label: 'Futuristic Glass' },
+];
+export const THEME_IDS = THEMES.map((t) => t.id);
+
+export function validTheme(user) {
+  return user && THEME_IDS.includes(user.theme) ? user.theme : 'default';
+}
 
 export function validDefaultPage(user) {
   return user && DEFAULT_PAGE_HREFS.includes(user.defaultPage) ? user.defaultPage : '/reports';
@@ -67,6 +79,7 @@ export async function create({ email, name = '', role = 'user', password }) {
     disabled: false,
     defaultPage: '/reports',
     appName: null,
+    theme: 'default',
     createdAt: now,
     updatedAt: now,
     lastLoginAt: null,
@@ -110,7 +123,7 @@ export async function resetPassword(id, password) {
   await col().doc(id).update({ passwordHash: await bcrypt.hash(password, 10), updatedAt: Date.now() });
 }
 
-export async function updatePreferences(id, { defaultPage, appName }) {
+export async function updatePreferences(id, { defaultPage, appName, theme }) {
   const existing = await getById(id);
   if (!existing) throw new HttpError(404, 'User not found');
   if (!DEFAULT_PAGE_HREFS.includes(defaultPage)) throw new HttpError(400, 'Invalid landing page');
@@ -118,6 +131,10 @@ export async function updatePreferences(id, { defaultPage, appName }) {
   if (appName !== undefined) {
     if (appName && appName.length > 60) throw new HttpError(400, 'App name too long');
     updates.appName = appName.trim() || null;
+  }
+  if (theme !== undefined) {
+    if (!THEME_IDS.includes(theme)) throw new HttpError(400, 'Invalid theme');
+    updates.theme = theme;
   }
   await col().doc(id).update(updates);
   return getById(id);

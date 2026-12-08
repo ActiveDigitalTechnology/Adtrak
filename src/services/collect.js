@@ -8,7 +8,7 @@ import { dayUTC } from '../lib/time.js';
 import { ulid } from '../lib/ids.js';
 import { logger } from '../lib/logger.js';
 import { TtlCache } from '../lib/cache.js';
-import { RateLimiter } from '../lib/ratelimit.js';
+import { RateLimiter, createLimiter } from '../lib/ratelimit.js';
 import { normalizeSourceParams } from '../lib/tparams.js';
 import { config } from '../config.js';
 import { getDb } from '../db/index.js';
@@ -24,8 +24,17 @@ import { recordConversion, BRANDCLICK_STATUS } from './conversions.js';
 
 const EVENT_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
-const limiter = new RateLimiter({ limit: config.collectRatePerMin, windowMs: 60000 });
+let limiter;
 const sourceCache = new TtlCache(30000);
+
+async function initLimiter() {
+  limiter = await createLimiter(config);
+}
+
+initLimiter().catch((err) => {
+  console.error('Failed to init rate limiter:', err);
+  limiter = new RateLimiter({ limit: config.collectRatePerMin, windowMs: 60000 });
+});
 
 async function getSource(id) {
   const hit = sourceCache.get(id);
@@ -56,7 +65,7 @@ export function isLocalDirect(req) {
 
 /** Common gate: rate limit + known site. Returns the site, or null after answering the request. */
 async function gate(req, res) {
-  if (!isLocalDirect(req) && !limiter.allow(req.ip || '')) {
+  if (!isLocalDirect(req) && !(await limiter.allow(req.ip || ''))) {
     res.status(429).type('text').send('ERR rate limited');
     return null;
   }

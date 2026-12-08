@@ -1,6 +1,17 @@
 <%
   const initials = (user.name || user.email || 'A').trim().split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('') || 'A';
   const isActive = (href) => currentPath === href || currentPath.startsWith(href + '/');
+  const menuIcons = {
+    '/reports': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M19 9v9"/><path d="M15 13v5"/><path d="M11 13v5"/></svg>',
+    '/clicklog': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>',
+    '/conversions': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M8 12l2 2 4-4"/></svg>',
+    '/exports': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    '/profile': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    '/sites': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>',
+    '/settings': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    '/users': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  };
+  function menuIcon(href) { return menuIcons[href] || ''; }
 %>
 <header class="topbar">
   <a class="brand" href="/reports"><span class="brand-mark">A</span><%= appName %></a>
@@ -14,7 +25,7 @@
       <button type="button" class="tab-btn js-dropdown-btn<%= dropActive ? ' active' : '' %>" aria-haspopup="true" aria-expanded="false"><%= item.label %> <span class="chev">▾</span></button>
       <div class="dropdown-menu" role="menu">
         <% for (const c of kids) { %>
-          <a role="menuitem" href="<%= c.href %>" class="<%= isActive(c.href) ? 'active' : '' %>"><%= c.label %></a>
+          <a role="menuitem" href="<%= c.href %>" class="<%= isActive(c.href) ? 'active' : '' %>"><%= menuIcon(c.href) %><%= c.label %></a>
         <% } %>
       </div>
     </div>
@@ -30,17 +41,17 @@
         <div style="margin-top:5px"><span class="badge"><%= user.role %></span></div>
       </div>
       <div class="dropdown-divider"></div>
-      <a role="menuitem" href="/profile" class="<%= isActive('/profile') ? 'active' : '' %>">Profile</a>
-      <a role="menuitem" href="/sites" class="<%= currentPath === '/sites' ? 'active' : '' %>">Sites</a>
-      <a role="menuitem" href="/settings" class="<%= isActive('/settings') ? 'active' : '' %>">Settings</a>
+      <a role="menuitem" href="/profile" class="<%= isActive('/profile') ? 'active' : '' %>"><%= menuIcon('/profile') %>Profile</a>
+      <a role="menuitem" href="/sites" class="<%= currentPath === '/sites' ? 'active' : '' %>"><%= menuIcon('/sites') %>Sites</a>
+      <a role="menuitem" href="/settings" class="<%= isActive('/settings') ? 'active' : '' %>"><%= menuIcon('/settings') %>Settings</a>
       <% if (user.role === 'admin') { %>
       <div class="dropdown-divider"></div>
-      <a role="menuitem" href="/users" class="<%= currentPath === '/users' ? 'active' : '' %>">Users</a>
+      <a role="menuitem" href="/users" class="<%= currentPath === '/users' ? 'active' : '' %>"><%= menuIcon('/users') %>Users</a>
       <% } %>
       <div class="dropdown-divider"></div>
       <form method="post" action="/logout" class="inline">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <button type="submit" class="menu-item">Log out</button>
+        <button type="submit" class="menu-item"><%= menuIcon('/exports').replace('exports','logout') %>Log out</button>
       </form>
     </div>
   </div>

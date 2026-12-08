@@ -20,7 +20,8 @@
     "ejs": "^3.1.10",
     "express": "^5.1.0",
     "express-session": "^1.18.1",
-    "helmet": "^8.3.0"
+    "helmet": "^8.3.0",
+    "redis": "^6.4.0"
   },
   "optionalDependencies": {
     "@confluentinc/kafka-javascript": "^1.10.1",
