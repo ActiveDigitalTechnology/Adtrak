@@ -26,6 +26,8 @@ This document analyzes the current state of AdLex and lists improvements needed 
 | **Session regeneration** | `req.session.regenerate()` called after successful login |
 | **Request size limits** | 8kb body limit on public router (`/click`, `/postback`, `/se/`, `/pc/`) |
 | **One-line installer** | `curl -fsSL …/install.sh \| bash` clones repo, installs deps, writes `.env` |
+| **Firestore indexes documented** | `docs/firestore-indexes.md` + deployable `firestore.indexes.json` (23 indexes) |
+| **Dependency audit in CI** | GitHub Actions workflow runs `npm audit --audit-level=high` on push/PR/weekly |
 
 ---
 
@@ -36,8 +38,8 @@ This document analyzes the current state of AdLex and lists improvements needed 
 | 1 | **No HTTPS termination config** | Cookies sent in clear if `COOKIE_SECURE=false` behind LB | Set `COOKIE_SECURE=true`, `BASE_URL=https://…`, `TRUST_PROXY=1` (or 2) behind ALB/CloudFront |
 | 2 | **SESSION_SECRET not validated in dev** | Weak default `dev-secret-not-for-production` | Enforce ≥32 chars; generate with `openssl rand -hex 32` |
 | 3 | **In-memory rate limiter** | Not shared across processes; resets on restart | Move to Redis-backed limiter when scaling horizontally |
-| 4 | **JSON store is single-process** | Corrupts on concurrent writes; no HA | Switch to `DB_DRIVER=firestore` before real traffic (adapter ready) |
-| 5 | **Admin password in env** | Visible in process list / EB console | Use AWS Secrets Manager / Parameter Store; inject at runtime |
+| 4 | **JSON store is single-process** | Corrupts on concurrent writes; no HA | Implement `createFirestoreStore()` in `src/db/firestoreStore.js` (currently a stub; `src/db/index.js` is json-only), add the Firestore client dependency, create indexes from `firestore.indexes.json`, then switch `DB_DRIVER=firestore` before real traffic |
+| 5 | **Admin password in env** | Visible in process list / on the host | Use a secrets manager / Parameter Store; inject at runtime |
 
 ---
 
@@ -116,16 +118,9 @@ This document analyzes the current state of AdLex and lists improvements needed 
 
 ---
 
-## 🚀 Quick Wins (Can Do Today)
-
-1. **Document Firestore index creation** — 15 min
-2. **Add `npm audit` to CI** — 5 min
-
----
-
 ## Summary
 
-AdLex has a **solid foundation** with proper separation of concerns, tests, and migration-safe data layer. Security hardening is now in place: helmet/CSP headers, session regeneration on login, 8kb request-body limits on public endpoints, and bot detection flagging automated traffic.
+AdLex has a **solid foundation** with proper separation of concerns, tests, and migration-safe data layer. Security hardening is now in place: helmet/CSP headers, session regeneration on login, 8kb request-body limits on public endpoints, and bot detection flagging automated traffic. Both former Quick Wins are complete: Firestore indexes are documented and deployable (`firestore.indexes.json`), and dependency auditing runs in CI (`.github/workflows/audit.yml`).
 
 The main blockers for production are:
 1. **Switch to Firestore** (JSON driver is not HA)

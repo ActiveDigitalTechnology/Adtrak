@@ -125,20 +125,32 @@ Two ids matter and Adtrak never confuses them:
 
 ## Quick start
 
-**Single line install:**
-curl -fsSL https://raw.githubusercontent.com/yourusername/adtrak/main/install.sh | bash
-
 Requires Node.js 22 or newer.
 
+**Single line install:**
+
 ```bash
-git clone <this repo> adtrak && cd adtrak
+curl -fsSL https://raw.githubusercontent.com/ActiveDigitalTechnology/Adtrak/main/install.sh | bash
+```
+
+The installer clones this repo, installs production dependencies, prompts for the admin email/password and public base URL, writes a `.env` with a generated `SESSION_SECRET`, optionally seeds demo data, and starts the server on port 8080. Open the base URL (or `http://localhost:8080`) and log in with the admin credentials you entered.
+
+<details>
+<summary>Manual install (alternative)</summary>
+
+```bash
+git clone https://github.com/ActiveDigitalTechnology/Adtrak.git adtrak && cd adtrak
 npm install
 cp .env.example .env          # set ADMIN_EMAIL and ADMIN_PASSWORD
 npm run seed                  # optional demo data (run while the server is stopped)
 npm run dev                   # http://localhost:8080
 ```
 
-Log in with the admin email and password from `.env`. The seed script prints a ready-to-use campaign URL; you can also drive traffic through it from the terminal:
+</details>
+
+## Usage guide
+
+Optional demo traffic: after seeding (`npm run seed`, during manual install or via the installer's prompt), the seed script prints a ready-to-use campaign URL. You can drive simulated clicks/postbacks through it from the terminal:
 
 ```bash
 scripts/simulate.sh <campaignKey> 20 2     # 20 clicks, 2 postbacks
@@ -146,8 +158,6 @@ scripts/simulate.sh <campaignKey> 20 2     # 20 clicks, 2 postbacks
 
 > **Note**
 > The JSON store keeps each collection in memory per process. Never run two processes (for example `npm run seed` and the server) against the same `DATA_DIR` at the same time.
-
-## Usage guide
 
 ### 1. Add a traffic source
 
@@ -323,7 +333,7 @@ The bestoffers CMS keeps `se` and `t1…t20` in cookies and fills `{se}` `{t1}` 
 Tracking endpoints never write to the database themselves; they publish to an event bus and answer immediately.
 
 - `BUS_DRIVER=direct` (default): events are buffered in the web process and written in batches every `BUS_FLUSH_MS` or `BUS_BATCH` events. One process, nothing else to run.
-- `BUS_DRIVER=kafka`: web processes produce to `KAFKA_TOPIC` (keyed by clickid). Run `npm run worker` (one or more) to consume and write in batches. If the broker is unreachable, the web process writes directly for 30 s, so clicks are not lost. Uses the optional dependency `@confluentinc/kafka-javascript`; `docker-compose.kafka.yml` starts a local broker.
+- `BUS_DRIVER=kafka`: web processes produce to `KAFKA_TOPIC` (keyed by clickid). Run `npm run worker` (one or more) to consume and write in batches. If the broker is unreachable, the web process writes directly for 30 s, so clicks are not lost. Uses the optional dependency `@confluentinc/kafka-javascript` (set `KAFKA_BROKERS` to your broker).
 
 Browsers never talk to Kafka: the broker credentials stay on the server.
 
@@ -395,7 +405,7 @@ src/app.js                Express wiring: sessions, CSRF, roles, routes
 src/db/                   adapter contract, query engine, JSON store, Firestore stub
 src/bus/                  event bus: in-process batching or Kafka
 src/integration/          website scripts shown on the Integration page
-src/lib/                  ids (ULID), macros, t1…t20 params, time ranges, cache, rate limit, csrf, logger
+src/lib/                  ids (ULID), macros, t1…t20 params, time ranges, cache, rate limit, csrf, logger, bot detection
 src/middleware/           auth/roles, error pages
 src/services/             campaigns, offers, sources, sites, tracking, collect (/se/, /pc/), ingest, conversions,
                           postbacks, exports, legacy (db.bestoffers.biz), qa, reports, users
@@ -404,6 +414,8 @@ views/                    EJS templates and partials
 public/                   stylesheet, small vanilla JS, favicon
 scripts/                  seed-demo.js, simulate.sh
 test/                     node:test suites
+firestore.indexes.json    Firestore composite indexes (see docs/firestore-indexes.md)
+.github/workflows/audit.yml  npm audit in CI
 ```
 
 ---
