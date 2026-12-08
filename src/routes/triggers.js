@@ -38,7 +38,7 @@ const blank = (q) => ({
 triggersRouter.get('/', async (req, res) => {
   const rows = await postbacks.list({ sourceId: req.query.sourceId, campaignId: req.query.campaignId });
   res.render('triggers/index', {
-    title: 'Post back',
+    title: 'Postback',
     rows,
     sourceMap: await sources.mapById(),
     campaignMap: await campaigns.mapById(),
@@ -54,7 +54,7 @@ triggersRouter.get('/new', async (req, res) => {
 triggersRouter.post('/', async (req, res) => {
   try {
     await postbacks.create(req.body);
-    flash(req, 'success', 'Post back created');
+    flash(req, 'success', 'Postback created');
     res.redirect('/triggers');
   } catch (err) {
     if (!(err instanceof HttpError)) throw err;
@@ -67,7 +67,7 @@ triggersRouter.get('/logs', async (req, res) => {
   const { rows, nextAfter } = await postbacks.listLogs({ triggerId: req.query.triggerId, clickId: req.query.clickId, after: req.query.after });
   const trigger = req.query.triggerId ? await postbacks.getById(req.query.triggerId) : null;
   res.render('triggers/logs', {
-    title: 'Post back logs',
+    title: 'Postback logs',
     rows,
     nextAfter,
     trigger,
@@ -77,14 +77,14 @@ triggersRouter.get('/logs', async (req, res) => {
 
 triggersRouter.get('/:id/edit', async (req, res) => {
   const item = await postbacks.getById(req.params.id);
-  if (!item) throw new HttpError(404, 'Post back not found');
+  if (!item) throw new HttpError(404, 'Postback not found');
   res.render('triggers/form', await formLocals({ title: 'Edit post back', isNew: false, item }));
 });
 
 triggersRouter.post('/:id', async (req, res) => {
   try {
     await postbacks.update(req.params.id, req.body);
-    flash(req, 'success', 'Post back updated');
+    flash(req, 'success', 'Postback updated');
     res.redirect('/triggers');
   } catch (err) {
     if (!(err instanceof HttpError)) throw err;
@@ -95,13 +95,13 @@ triggersRouter.post('/:id', async (req, res) => {
 
 triggersRouter.post('/:id/delete', async (req, res) => {
   await postbacks.remove(req.params.id);
-  flash(req, 'success', 'Post back deleted');
+  flash(req, 'success', 'Postback deleted');
   res.redirect('/triggers');
 });
 
 triggersRouter.post('/:id/test', async (req, res) => {
   const item = await postbacks.getById(req.params.id);
-  if (!item) throw new HttpError(404, 'Post back not found');
+  if (!item) throw new HttpError(404, 'Postback not found');
   const rec = await postbacks.testFire(item);
   flash(req, rec.ok ? 'success' : 'error', rec.ok ? `Test fired: HTTP ${rec.statusCode}` : `Test failed: ${rec.error}`);
   res.redirect(`/triggers/logs?triggerId=${item.id}`);

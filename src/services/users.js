@@ -14,7 +14,7 @@ export const DEFAULT_PAGES = [
   { href: '/offers', label: 'Offers' },
   { href: '/sources', label: 'Traffic sources' },
   { href: '/sites', label: 'Sites' },
-  { href: '/triggers', label: 'Post back' },
+  { href: '/triggers', label: 'Postback' },
   { href: '/clicklog', label: 'Clicklog' },
   { href: '/conversions', label: 'Conversions' },
   { href: '/exports', label: 'Exports' },
@@ -66,6 +66,7 @@ export async function create({ email, name = '', role = 'user', password }) {
     role,
     disabled: false,
     defaultPage: '/reports',
+    appName: null,
     createdAt: now,
     updatedAt: now,
     lastLoginAt: null,
@@ -109,11 +110,16 @@ export async function resetPassword(id, password) {
   await col().doc(id).update({ passwordHash: await bcrypt.hash(password, 10), updatedAt: Date.now() });
 }
 
-export async function updatePreferences(id, { defaultPage }) {
+export async function updatePreferences(id, { defaultPage, appName }) {
   const existing = await getById(id);
   if (!existing) throw new HttpError(404, 'User not found');
   if (!DEFAULT_PAGE_HREFS.includes(defaultPage)) throw new HttpError(400, 'Invalid landing page');
-  await col().doc(id).update({ defaultPage, updatedAt: Date.now() });
+  const updates = { defaultPage, updatedAt: Date.now() };
+  if (appName !== undefined) {
+    if (appName && appName.length > 60) throw new HttpError(400, 'App name too long');
+    updates.appName = appName.trim() || null;
+  }
+  await col().doc(id).update(updates);
   return getById(id);
 }
 

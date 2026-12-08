@@ -33,6 +33,10 @@
       <a role="menuitem" href="/profile" class="<%= isActive('/profile') ? 'active' : '' %>">Profile</a>
       <a role="menuitem" href="/sites" class="<%= currentPath === '/sites' ? 'active' : '' %>">Sites</a>
       <a role="menuitem" href="/settings" class="<%= isActive('/settings') ? 'active' : '' %>">Settings</a>
+      <% if (user.role === 'admin') { %>
+      <div class="dropdown-divider"></div>
+      <a role="menuitem" href="/users" class="<%= currentPath === '/users' ? 'active' : '' %>">Users</a>
+      <% } %>
       <div class="dropdown-divider"></div>
       <form method="post" action="/logout" class="inline">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">

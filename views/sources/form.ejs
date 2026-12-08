@@ -52,7 +52,7 @@
 
 <% if (!isNew) { %>
 <div class="card" style="margin-top:16px">
-  <div class="page-head"><h2>Post backs for this source</h2><a class="btn btn-sm" href="/triggers/new?sourceId=<%= item.id %>">+ Add post back</a></div>
+  <div class="page-head"><h2>Postbacks for this source</h2><a class="btn btn-sm" href="/triggers/new?sourceId=<%= item.id %>">+ Add post back</a></div>
   <% if (triggers.length === 0) { %><p class="muted">No post backs yet. Add one to notify this source when a conversion arrives.</p><% } %>
   <ul>
     <% for (const t of triggers) { %>

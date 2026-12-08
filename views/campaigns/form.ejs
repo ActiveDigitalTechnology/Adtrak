@@ -12,26 +12,58 @@
         </select>
         <% if (sourceList.length === 0) { %><span class="hint">No traffic sources yet. <a href="/sources/new">Create one</a>.</span><% } %>
       </label>
-      <label>Landing page (optional)
-        <select name="landerId">
-          <option value="">— none (direct to offer) —</option>
-          <% for (const l of landerList) { %><option value="<%= l.id %>" <%= item.landerId === l.id ? 'selected' : '' %>><%= l.name %></option><% } %>
-        </select>
-        <span class="hint">When set, visitors land here first with tracking params (se, t1…t20). Your lander should pass these to offer links.</span>
-      </label>
       <label>Status
         <select name="status"><% for (const s of statuses) { %><option value="<%= s %>" <%= item.status === s ? 'selected' : '' %>><%= s %></option><% } %></select>
       </label>
     </div>
     <div class="row">
-      <label>Cost per click <input type="number" step="0.0001" min="0" name="costPerClick" value="<%= item.costPerClick || 0 %>">
-        <span class="hint">Used when the source cost model is "fixed", or as fallback when the cost param is missing.</span></label>
+      <label>Cost model
+        <select name="costModel" onchange="document.getElementById('costCpc').style.display=this.value==='cpc'?'block':'none'; document.getElementById('costCpm').style.display=this.value==='cpm'?'block':'none';">
+          <option value="cpc" <%= (item.costModel || 'cpc') === 'cpc' ? 'selected' : '' %>>CPC — Cost per click</option>
+          <option value="cpm" <%= item.costModel === 'cpm' ? 'selected' : '' %>>CPM — Cost per 1,000 impressions</option>
+        </select>
+      </label>
+      <label id="costCpc" style="display:<%= (item.costModel || 'cpc') === 'cpc' ? 'block' : 'none' %>">Cost per click <input type="number" step="0.0001" min="0" name="costPerClick" value="<%= item.costPerClick || 0 %>">
+        <span class="hint">Cost for each click (used when source cost model is "param" and cost param is missing).</span></label>
+      <label id="costCpm" style="display:<%= item.costModel === 'cpm' ? 'block' : 'none' %>">Cost per 1,000 impressions (CPM) <input type="number" step="0.0001" min="0" name="costPerMille" value="<%= item.costPerMille || 0 %>">
+        <span class="hint">Cost for 1,000 impressions. Source must pass impression data or use fixed CPM.</span></label>
+    </div>
+    <div class="row">
       <label>Fallback URL <input type="url" name="fallbackUrl" value="<%= item.fallbackUrl || '' %>" placeholder="https://…">
         <span class="hint">Where to send traffic when the campaign is paused or no offer is active.</span></label>
     </div>
     <label class="check"><input type="checkbox" name="requireToken" value="1" <%= item.postbackToken ? 'checked' : '' %>> Require a secret token on incoming postbacks</label>
     <label class="check"><input type="checkbox" name="allowLp" value="1" <%= item.allowLp ? 'checked' : '' %>> Allow <code>?lp=</code> landing override
       <span class="hint">One campaign for many pages: visitors go to the <code>lp</code> URL (e.g. <code>{lpurl}</code> from a Bing tracking template) instead of the offer URL, if its domain is listed under Sites. Other domains fall back to the offer URL.</span></label>
+  </div>
+
+  <div class="card rows-editor">
+    <h2>Landing pages &amp; rotation weights</h2>
+    <% if (landerList.length === 0) { %><p class="muted">No landing pages yet. <a href="/landers/new">Create one</a>.</p><% } %>
+    <div class="rows">
+      <% const landersData = (item.landers && item.landers.length ? item.landers : [{ landerId: '', weight: 100 }]); for (const l of landersData) { %>
+        <div class="row-item">
+          <select name="landerId">
+            <option value="">— none (direct to offer) —</option>
+            <% for (const ln of landerList) { %><option value="<%= ln.id %>" <%= l.landerId === ln.id ? 'selected' : '' %>><%= ln.name %></option><% } %>
+          </select>
+          <input type="number" name="landerWeight" min="0" max="1000" value="<%= l.weight %>" title="Weight" style="width:80px">
+          <button type="button" class="btn btn-sm js-remove-row">Remove</button>
+        </div>
+      <% } %>
+    </div>
+    <template>
+      <div class="row-item">
+        <select name="landerId">
+          <option value="">— none (direct to offer) —</option>
+          <% for (const ln of landerList) { %><option value="<%= ln.id %>"><%= ln.name %></option><% } %>
+        </select>
+        <input type="number" name="landerWeight" min="0" max="1000" value="100" title="Weight" style="width:80px">
+        <button type="button" class="btn btn-sm js-remove-row">Remove</button>
+      </div>
+    </template>
+    <button type="button" class="btn btn-sm js-add-row">+ Add landing page</button>
+    <p class="muted">Traffic is split proportionally to weights among active landing pages. Choose "none" to send some traffic directly to offers.</p>
   </div>
 
   <div class="card rows-editor">

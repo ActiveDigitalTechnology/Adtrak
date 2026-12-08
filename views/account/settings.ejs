@@ -5,6 +5,10 @@
     <h2>Preferences</h2>
     <form method="post" action="/settings" class="form">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Dashboard name
+        <input type="text" name="appName" value="<%= user.appName || '' %>" maxlength="60" placeholder="Leave blank for default" autocomplete="off">
+        <span class="hint">Shown in the top bar and browser title. Visible only to you.</span>
+      </label>
       <label>Default landing page
         <select name="defaultPage">
           <% for (const p of pages) { %><option value="<%= p.href %>" <%= (user.defaultPage || '/reports') === p.href ? 'selected' : '' %>><%= p.label %></option><% } %>

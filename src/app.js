@@ -37,7 +37,7 @@ export const NAV = [
   { href: '/offers', label: 'Offers' },
   { href: '/sources', label: 'Traffic sources' },
   { href: '/sites', label: 'Sites' },
-  { href: '/triggers', label: 'Post back' },
+  { href: '/triggers', label: 'Postback' },
   { href: '/integration', label: 'Integration' },
   { href: '/qa', label: 'QA', role: 'admin' },
   { href: '/users', label: 'Users', role: 'admin' },
@@ -101,6 +101,10 @@ export function createApp() {
   });
   app.use(flashMiddleware);
   app.use(attachUser);
+  app.use((req, res, next) => {
+    res.locals.appName = req.user?.appName || config.appName || 'Adtrak';
+    next();
+  });
   app.use(csrfProtect);
 
   app.use(authRouter);

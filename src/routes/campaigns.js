@@ -53,7 +53,8 @@ campaignsRouter.get('/:id', async (req, res) => {
   const item = await campaigns.getById(req.params.id);
   if (!item) throw new HttpError(404, 'Campaign not found');
   const source = await sources.getById(item.sourceId);
-  const lander = item.landerId ? await landers.getById(item.landerId) : null;
+  const landerIds = (item.landers || []).map((l) => l.landerId);
+  const landerMap = await landers.mapById(landerIds);
   const offerMap = await offers.mapById(item.offers.map((o) => o.offerId));
   const range = parseRange({ preset: '7d' });
   const { total } = await reports.aggregate({ from: range.from, to: range.to, groupBy: 'campaignId', filter: { campaignId: item.id } });
@@ -62,7 +63,7 @@ campaignsRouter.get('/:id', async (req, res) => {
     title: item.name,
     item,
     source,
-    lander,
+    landerMap,
     offerMap,
     clickUrl: campaigns.buildClickUrl(item, source),
     postbackUrl: campaigns.postbackUrl(item),
