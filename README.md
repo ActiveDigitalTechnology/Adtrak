@@ -38,7 +38,6 @@ Campaigns · Offers · Traffic sources · Website tracking · Brand clicks · Co
 - [Adding Adtrak to a website](#adding-adtrak-to-a-website)
 - [Public endpoints](#public-endpoints)
 - [Website tracking (many sites)](#website-tracking-many-sites)
-  - [db.bestoffers.biz compatibility (classic flow)](#dbbestoffersbiz-compatibility-classic-flow)
   - [Redirect-first (Bing → Adtrak campaign → your site)](#redirect-first-bing--adtrak-campaign--your-site)
   - [QA page (load test)](#qa-page-load-test)
   - [Event bus: direct or Kafka](#event-bus-direct-or-kafka)
@@ -75,24 +74,7 @@ Commercial trackers are heavy and expensive for a handful of campaigns. Adtrak g
 
 ## How tracking works
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant TS as Traffic source
-    participant V as Visitor
-    participant A as Adtrak
-    participant N as Affiliate network
-
-    TS->>V: Ad with campaign URL<br/>/click/KEY?clickid=${SUBID}&cost=${COST}
-    V->>A: GET /click/KEY
-    A->>A: pick offer by weight, store click (id = clickid)
-    A-->>V: 302 to offer URL with {clickid} substituted
-    V->>N: lands on offer
-    N->>A: GET /postback?clickid=…&payout=3.5&status=sale&txid=T1
-    A->>A: create conversion, mark click converted
-    A-->>N: 200 OK
-    A->>TS: Trigger: GET https://source/pb?visitor_id={external_id}&payout={payout}
-```
+![Adtrak real-time click redirect and S2S postback flow](docs/screenshots/tracking-flow.jpg)
 
 Two ids matter and Adtrak never confuses them:
 
@@ -332,20 +314,6 @@ network ──/postback?clickid={sub1}&payout=…&token=…──▶ conversion 
 3. **Exports**: Google Ads (gclid) / Microsoft Advertising (msclkid) / custom CSV. Choose a window (rolling N days, or current/previous month), whether to include payout, the time zone offset, and filters. Paste the export URL into the platform's scheduled offline import.
 
 `gclid` / `msclkid` / `fbclid` / `wbraid` / `gbraid` are picked up automatically from the landing params. A postback that arrives before its click is stored (event-bus lag) is answered `QUEUED` and applied within 30 s; unmatched ones are listed on the Conversions page.
-
-### db.bestoffers.biz compatibility (classic flow)
-
-Adtrak answers the same URLs as the old PHP tracker (github.com/allimist/ads-tracker), so the original site scripts, network postbacks and scheduled imports only need the domain changed:
-
-| URL | Behaviour |
-|---|---|
-| `/se/?<landing params>&page_url=` | creates the click, answers its id (the site's `se` cookie) |
-| `/pc/?record_source=site&event_type=brandclick&brand=…&event_id=<se>` | `brandclick` conversion (site must be under Sites) |
-| `/pc/?event_id=<se>&revenue=…&brand=…&event_name=…` | network postback → sale (`&token=` when the source has a postback token) |
-| `/pc/up/?code=…` | the export whose **Legacy code** matches; the *Legacy /pc/up* preset reproduces the old file (Google header, `+0000` times, name = `event_name` → per-brand name → default) |
-| `/se/export`, `/pc/export` `?code&date_from&date_to` | raw CSV dumps with the old column names; code = `LEGACY_REPORT_CODE` |
-
-In the bestoffers CMS, pick the Adtrak server and **Flow = Classic**: it serves the unchanged `session.js` / `brand-click.js` with the Adtrak address. The QA page's **Start at: Site URL** tests this flow.
 
 ### Redirect-first (Bing → Adtrak campaign → your site)
 
