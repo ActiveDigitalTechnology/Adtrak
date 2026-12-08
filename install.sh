@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Adtrak One-Line Installer
-# Usage: curl -fsSL https://raw.githubusercontent.com/yourusername/adtrak/main/install.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/ActiveDigitalTechnology/Adtrak/main/install.sh | bash
 
 set -euo pipefail
 
@@ -11,7 +11,7 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-REPO_URL="https://github.com/yourusername/adtrak.git"  # <-- UPDATE THIS TO YOUR REPO
+REPO_URL="https://github.com/ActiveDigitalTechnology/Adtrak.git"
 INSTALL_DIR="${1:-$HOME/adtrak}"
 NODE_MIN_VERSION=22
 

@@ -1,0 +1,34 @@
+{
+  "indexes": [
+    {"collectionGroup": "clicks", "fields": [{"fieldPath": "campaignId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}]},
+    {"collectionGroup": "clicks", "fields": [{"fieldPath": "siteId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}]},
+    {"collectionGroup": "clicks", "fields": [{"fieldPath": "converted", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}]},
+    {"collectionGroup": "clicks", "fields": [{"fieldPath": "campaignId", "order": "ASCENDING"}, {"fieldPath": "siteId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}]},
+    {"collectionGroup": "clicks", "fields": [{"fieldPath": "key", "order": "ASCENDING"}]},
+    {"collectionGroup": "clicks", "fields": [{"fieldPath": "qaRun", "order": "ASCENDING"}]},
+
+    {"collectionGroup": "conversions", "fields": [{"fieldPath": "campaignId", "order": "ASCENDING"}, {"fieldPath": "offerId", "order": "ASCENDING"}, {"fieldPath": "clickCreatedAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}]},
+    {"collectionGroup": "conversions", "fields": [{"fieldPath": "campaignId", "order": "ASCENDING"}, {"fieldPath": "clickCreatedAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}]},
+    {"collectionGroup": "conversions", "fields": [{"fieldPath": "offerId", "order": "ASCENDING"}, {"fieldPath": "clickCreatedAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}]},
+    {"collectionGroup": "conversions", "fields": [{"fieldPath": "clickId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}]},
+    {"collectionGroup": "conversions", "fields": [{"fieldPath": "campaignId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}]},
+    {"collectionGroup": "conversions", "fields": [{"fieldPath": "offerId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}]},
+    {"collectionGroup": "conversions", "fields": [{"fieldPath": "qaRun", "order": "ASCENDING"}]},
+
+    {"collectionGroup": "triggers", "fields": [{"fieldPath": "sourceId", "order": "ASCENDING"}, {"fieldPath": "event", "order": "ASCENDING"}, {"fieldPath": "enabled", "order": "ASCENDING"}]},
+    {"collectionGroup": "triggers", "fields": [{"fieldPath": "sourceId", "order": "ASCENDING"}, {"fieldPath": "campaignId", "order": "ASCENDING"}, {"fieldPath": "event", "order": "ASCENDING"}, {"fieldPath": "enabled", "order": "ASCENDING"}]},
+
+    {"collectionGroup": "postback_logs", "fields": [{"fieldPath": "triggerId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}]},
+    {"collectionGroup": "postback_logs", "fields": [{"fieldPath": "clickId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}, {"fieldPath": "__name__", "order": "ASCENDING"}]},
+
+    {"collectionGroup": "pending_conversions", "fields": [{"fieldPath": "state", "order": "ASCENDING"}]},
+
+    {"collectionGroup": "sessions", "fields": [{"fieldPath": "expiresAt", "order": "ASCENDING"}]},
+
+    {"collectionGroup": "users", "fields": [{"fieldPath": "email", "order": "ASCENDING"}]},
+    {"collectionGroup": "users", "fields": [{"fieldPath": "role", "order": "ASCENDING"}]},
+
+    {"collectionGroup": "campaigns", "fields": [{"fieldPath": "key", "order": "ASCENDING"}]},
+    {"collectionGroup": "campaigns", "fields": [{"fieldPath": "sourceId", "order": "ASCENDING"}]}
+  ]
+}
