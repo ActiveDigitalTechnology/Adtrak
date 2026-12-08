@@ -1,6 +1,6 @@
-# Production Readiness Analysis — AdLex
+# Production Readiness Analysis — Adtrak
 
-This document analyzes the current state of AdLex and lists improvements needed for production deployment.
+This document analyzes the current state of Adtrak and lists improvements needed for production deployment.
 
 ---
 
@@ -25,7 +25,7 @@ This document analyzes the current state of AdLex and lists improvements needed 
 | **Security headers (helmet/CSP)** | helmet with CSP directives (`defaultSrc`, `scriptSrc`, `frameAncestors`) |
 | **Session regeneration** | `req.session.regenerate()` called after successful login |
 | **Request size limits** | 8kb body limit on public router (`/click`, `/postback`, `/se/`, `/pc/`) |
-| **One-line installer** | `curl -fsSL …/install.sh \| bash` clones repo, installs deps, writes `.env` |
+| **One-line installer** | `curl -fsSL https://github.com/ActiveDigitalTechnology/Adtrak/install.sh \| bash` clones repo, installs deps, writes `.env` |
 | **Firestore indexes documented** | `docs/firestore-indexes.md` + deployable `firestore.indexes.json` (23 indexes) |
 | **Dependency audit in CI** | GitHub Actions workflow runs `npm audit --audit-level=high` on push/PR/weekly |
 
@@ -120,7 +120,7 @@ This document analyzes the current state of AdLex and lists improvements needed 
 
 ## Summary
 
-AdLex has a **solid foundation** with proper separation of concerns, tests, and migration-safe data layer. Security hardening is now in place: helmet/CSP headers, session regeneration on login, 8kb request-body limits on public endpoints, and bot detection flagging automated traffic. Both former Quick Wins are complete: Firestore indexes are documented and deployable (`firestore.indexes.json`), and dependency auditing runs in CI (`.github/workflows/audit.yml`).
+Adtrak has a **solid foundation** with proper separation of concerns, tests, and migration-safe data layer. Security hardening is now in place: helmet/CSP headers, session regeneration on login, 8kb request-body limits on public endpoints, and bot detection flagging automated traffic. Both former Quick Wins are complete: Firestore indexes are documented and deployable (`firestore.indexes.json`), and dependency auditing runs in CI (`.github/workflows/audit.yml`).
 
 The main blockers for production are:
 1. **Switch to Firestore** (JSON driver is not HA)
@@ -128,4 +128,4 @@ The main blockers for production are:
 3. **Use secrets manager** for credentials
 4. **Add Redis-backed rate limiting** if scaling beyond 1 instance
 
-The new **Landing Pages** feature integrates cleanly with the existing campaign → offer flow and is covered by the existing test suite. The one-line installer (`curl -fsSL …/install.sh | bash`) reduces setup to a single command: clone, install dependencies, seed admin env, and run.
+The new **Landing Pages** feature (with tags and multi-lander rotation) integrates cleanly with the existing campaign → offer flow and is covered by the existing test suite. The one-line installer (`curl -fsSL https://github.com/ActiveDigitalTechnology/Adtrak/install.sh | bash`) reduces setup to a single command: clone, install dependencies, seed admin env, and run.
