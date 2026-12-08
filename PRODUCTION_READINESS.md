@@ -21,6 +21,11 @@ This document analyzes the current state of AdLex and lists improvements needed 
 | **Tests** | 39 passing tests covering core logic |
 | **Graceful shutdown** | SIGTERM flushes bus + DB before exit |
 | **Health endpoint** | `/health` for load balancers |
+| **Bot detection** | Flags suspected bots (UA patterns + heuristics), stored on clicks/sessions |
+| **Security headers (helmet/CSP)** | helmet with CSP directives (`defaultSrc`, `scriptSrc`, `frameAncestors`) |
+| **Session regeneration** | `req.session.regenerate()` called after successful login |
+| **Request size limits** | 8kb body limit on public router (`/click`, `/postback`, `/se/`, `/pc/`) |
+| **One-line installer** | `curl -fsSL …/install.sh \| bash` clones repo, installs deps, writes `.env` |
 
 ---
 
@@ -32,8 +37,7 @@ This document analyzes the current state of AdLex and lists improvements needed 
 | 2 | **SESSION_SECRET not validated in dev** | Weak default `dev-secret-not-for-production` | Enforce ≥32 chars; generate with `openssl rand -hex 32` |
 | 3 | **In-memory rate limiter** | Not shared across processes; resets on restart | Move to Redis-backed limiter when scaling horizontally |
 | 4 | **JSON store is single-process** | Corrupts on concurrent writes; no HA | Switch to `DB_DRIVER=firestore` before real traffic (adapter ready) |
-| 5 | **No request size limits on `/click`** | Large query strings can cause DoS | Add `express.urlencoded({ limit: '8kb' })` (already 256kb on app, but public endpoints need explicit limit) |
-| 6 | **Admin password in env** | Visible in process list / EB console | Use AWS Secrets Manager / Parameter Store; inject at runtime |
+| 5 | **Admin password in env** | Visible in process list / EB console | Use AWS Secrets Manager / Parameter Store; inject at runtime |
 
 ---
 
@@ -41,14 +45,12 @@ This document analyzes the current state of AdLex and lists improvements needed 
 
 | # | Issue | Why | Fix |
 |---|-------|-----|-----|
-| 7 | **No password policy / rotation** | Weak admin passwords possible | Add min length, complexity; force change on first login |
-| 8 | **No 2FA for admin** | Single factor = account takeover risk | Add TOTP (speakeasy) or WebAuthn |
-| 9 | **Click/Session endpoints fully public** | Anyone can flood `/click`, `/se/`, `/pc/` | Add API keys or HMAC verification for network postbacks; allowlist IPs for `/se/` |
-| 10 | **No audit log** | Can't trace who changed what | Log admin actions (create/update/delete) to separate collection |
-| 11 | **No CSP / security headers** | XSS risk if templates ever render user content | Add `helmet` or manual headers: `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` |
-| 12 | **User enumeration on login** | "Invalid email/password" reveals existence | Use generic message; constant-time comparison (bcrypt already constant-time) |
-| 13 | **Session fixation possible** | Session ID not regenerated on login | Call `req.session.regenerate()` after successful auth |
-| 14 | **No backup / restore for JSON store** | Data loss on disk failure | Script to snapshot `DATA_DIR`; document restore procedure |
+| 6 | **No password policy / rotation** | Weak admin passwords possible | Add min length, complexity; force change on first login |
+| 7 | **No 2FA for admin** | Single factor = account takeover risk | Add TOTP (speakeasy) or WebAuthn |
+| 8 | **Click/Session endpoints fully public** | Anyone can flood `/click`, `/se/`, `/pc/` | Add API keys or HMAC verification for network postbacks; allowlist IPs for `/se/` |
+| 9 | **No audit log** | Can't trace who changed what | Log admin actions (create/update/delete) to separate collection |
+| 10 | **User enumeration on login** | "Invalid email/password" reveals existence | Use generic message; constant-time comparison (bcrypt already constant-time) |
+| 11 | **No backup / restore for JSON store** | Data loss on disk failure | Script to snapshot `DATA_DIR`; document restore procedure |
 
 ---
 
@@ -56,15 +58,15 @@ This document analyzes the current state of AdLex and lists improvements needed 
 
 | # | Improvement | Benefit |
 |---|-------------|---------|
-| 15 | **Structured logging with levels** | Filter by severity; integrate with CloudWatch/Datadog |
-| 16 | **Metrics endpoint (`/metrics`)** | Prometheus scraping for dashboards/alerts |
-| 17 | **Request ID propagation** | Trace requests across logs (add `x-request-id` header) |
-| 18 | **API versioning** | Future-proof public endpoints (`/v1/click/…`) |
-| 19 | **Automated DB migrations** | Firestore index creation script |
-| 20 | **Docker image hardening** | Non-root user, distroless base, scan for CVEs |
-| 21 | **Dependency scanning** | `npm audit` in CI; pin exact versions |
-| 22 | **Secrets rotation strategy** | Rotate `SESSION_SECRET`, Kafka creds without downtime |
-| 23 | **Load test / chaos testing** | Validate Kafka fallback, rate limiter under load |
+| 12 | **Structured logging with levels** | Filter by severity; integrate with CloudWatch/Datadog |
+| 13 | **Metrics endpoint (`/metrics`)** | Prometheus scraping for dashboards/alerts |
+| 14 | **Request ID propagation** | Trace requests across logs (add `x-request-id` header) |
+| 15 | **API versioning** | Future-proof public endpoints (`/v1/click/…`) |
+| 16 | **Automated DB migrations** | Firestore index creation script |
+| 17 | **Docker image hardening** | Non-root user, distroless base, scan for CVEs |
+| 18 | **Dependency scanning** | `npm audit` in CI; pin exact versions |
+| 19 | **Secrets rotation strategy** | Rotate `SESSION_SECRET`, Kafka creds without downtime |
+| 20 | **Load test / chaos testing** | Validate Kafka fallback, rate limiter under load |
 
 ---
 
@@ -116,20 +118,19 @@ This document analyzes the current state of AdLex and lists improvements needed 
 
 ## 🚀 Quick Wins (Can Do Today)
 
-1. **Add `helmet` middleware** — 5 min, adds 10+ security headers
-2. **Regenerate session on login** — 2 lines in `auth.js`
-3. **Add request size limit to public router** — 1 line
-4. **Document Firestore index creation** — 15 min
-5. **Add `npm audit` to CI** — 5 min
+1. **Document Firestore index creation** — 15 min
+2. **Add `npm audit` to CI** — 5 min
 
 ---
 
 ## Summary
 
-AdLex has a **solid foundation** with proper separation of concerns, tests, and migration-safe data layer. The main blockers for production are:
+AdLex has a **solid foundation** with proper separation of concerns, tests, and migration-safe data layer. Security hardening is now in place: helmet/CSP headers, session regeneration on login, 8kb request-body limits on public endpoints, and bot detection flagging automated traffic.
+
+The main blockers for production are:
 1. **Switch to Firestore** (JSON driver is not HA)
 2. **Enforce HTTPS + secure cookies** via env
 3. **Use secrets manager** for credentials
 4. **Add Redis-backed rate limiting** if scaling beyond 1 instance
 
-The new **Landing Pages** feature integrates cleanly with the existing campaign → offer flow and is covered by the existing test suite.
+The new **Landing Pages** feature integrates cleanly with the existing campaign → offer flow and is covered by the existing test suite. The one-line installer (`curl -fsSL …/install.sh | bash`) reduces setup to a single command: clone, install dependencies, seed admin env, and run.
