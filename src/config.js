@@ -20,6 +20,7 @@ export const config = {
   trustProxy: Number(env.TRUST_PROXY) || 0,
   adminEmail: (env.ADMIN_EMAIL || '').trim().toLowerCase(),
   adminPassword: env.ADMIN_PASSWORD || '',
+  appName: env.APP_NAME || 'Adtrak',
   logClicks: bool(env.LOG_CLICKS, true),
 
   // Event bus between the collector and the database: direct (in-process batching) | kafka

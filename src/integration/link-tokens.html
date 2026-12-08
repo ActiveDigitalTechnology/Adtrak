@@ -1,5 +1,5 @@
 <script>
-/* AdLex 2/3 — link tokens. Fills {token} and %7Btoken%7D in link URLs from cookies or the page URL,
+/* Adtrak 2/3 — link tokens. Fills {token} and %7Btoken%7D in link URLs from cookies or the page URL,
    e.g. https://network.example/go?sub1={se}&sub2={clickIdType}&sub3={clickId}&brand=trim */
 (function () {
   function getCookie(name) {
@@ -13,15 +13,15 @@
     return getCookie(name) || urlParams.get(name) || '';
   }
 
-  // The original href is kept in data-adlex-href, so links can be filled again when the
+  // The original href is kept in data-adtrak-href, so links can be filled again when the
   // click id arrives a moment after the page loaded.
   function fill(root) {
     (root || document).querySelectorAll('a[href]').forEach(function (a) {
-      var template = a.getAttribute('data-adlex-href');
+      var template = a.getAttribute('data-adtrak-href');
       if (!template) {
         template = a.getAttribute('href');
         if (!template || !/\{[^{}]+\}|%7B[^%]+%7D/i.test(template)) return;
-        a.setAttribute('data-adlex-href', template);
+        a.setAttribute('data-adtrak-href', template);
       }
       a.setAttribute('href', template.replace(TOKEN, function (m, a1, a2) {
         return encodeURIComponent(value(a1 || a2));
@@ -40,7 +40,7 @@
     }).observe(document.body, { childList: true, subtree: true });
   }
 
-  document.addEventListener('adlex:session', function () { fill(document); });
+  document.addEventListener('adtrak:session', function () { fill(document); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();

@@ -25,24 +25,33 @@ import { exportsRouter } from './routes/exports.js';
 import { qaRouter } from './routes/qa.js';
 import { integrationRouter } from './routes/integration.js';
 import { landersRouter } from './routes/landers.js';
+import { accountRouter } from './routes/account.js';
+import { networksRouter } from './routes/networks.js';
+import { campaignLinksRouter } from './routes/campaignLinks.js';
+import * as users from './services/users.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const NAV = [
-  ['/reports', 'Reports'],
-  ['/campaigns', 'Campaigns'],
-  ['/landers', 'Landing pages'],
-  ['/offers', 'Offers'],
-  ['/sources', 'Traffic sources'],
-  ['/sites', 'Sites'],
-  ['/conversions', 'Conversions'],
-  ['/clicklog', 'Clicklog'],
-  ['/triggers', 'Triggers'],
-  ['/exports', 'Exports'],
-  ['/integration', 'Integration'],
-  ['/qa', 'QA', 'admin'],
-  ['/users', 'Users', 'admin'],
+  { href: '/campaigns', label: 'Campaigns' },
+  { href: '/landers', label: 'Landing pages' },
+  { href: '/offers', label: 'Offers' },
+  { href: '/networks', label: 'Affiliate Networks' },
+  { href: '/sources', label: 'Traffic sources' },
+  { href: '/sites', label: 'Sites' },
+  { href: '/triggers', label: 'Postback' },
+  { href: '/integration', label: 'Integration' },
+  { href: '/qa', label: 'QA', role: 'admin' },
+  {
+    label: 'Reports',
+    children: [
+      { href: '/reports', label: 'Reports overview' },
+      { href: '/clicklog', label: 'Clicklog' },
+      { href: '/conversions', label: 'Conversions' },
+      { href: '/exports', label: 'Exports' },
+    ],
+  },
 ];
 
 export function createApp() {
@@ -94,17 +103,24 @@ export function createApp() {
   });
   app.use(flashMiddleware);
   app.use(attachUser);
+  app.use((req, res, next) => {
+    res.locals.appName = req.user?.appName || config.appName || 'Adtrak';
+    next();
+  });
   app.use(csrfProtect);
 
   app.use(authRouter);
 
   app.use(requireAuth);
   app.use(requireWriteRole);
-  app.get('/', (req, res) => res.redirect('/reports'));
+  app.use(accountRouter);
+  app.get('/', (req, res) => res.redirect(users.validDefaultPage(req.user)));
   app.use('/reports', reportsRouter);
   app.use('/campaigns', campaignsRouter);
+  app.use('/campaign-links', campaignLinksRouter);
   app.use('/landers', landersRouter);
   app.use('/offers', offersRouter);
+  app.use('/networks', networksRouter);
   app.use('/sources', sourcesRouter);
   app.use('/triggers', triggersRouter);
   app.use('/postback-logs', postbackLogsRouter);

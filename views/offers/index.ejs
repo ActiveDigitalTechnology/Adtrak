@@ -8,7 +8,7 @@
   <% for (const o of rows) { const s = stats.get(o.id) || {}; %>
     <tr>
       <td><a href="/offers/<%= o.id %>/edit"><%= o.name %></a></td>
-      <td><%= o.network %></td>
+      <td><% if (o.networkId && networkMap && networkMap.get(o.networkId)) { %><a href="/networks/<%= o.networkId %>"><%= networkMap.get(o.networkId).name %></a><% } else { %><span class="muted">—</span><% } %></td>
       <td><span class="muted" title="<%= o.url %>"><%= trunc(o.url, 50) %></span></td>
       <td class="num"><%= money(o.payout) %> <%= o.currency %></td>
       <td><span class="badge badge-<%= o.status %>"><%= o.status %></span></td>

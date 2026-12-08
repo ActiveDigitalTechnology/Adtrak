@@ -1,8 +1,8 @@
 <script>
-/* AdLex 3/3 — brand clicks. A click on a link whose URL has brand=… is sent to AdLex as a
+/* Adtrak 3/3 — brand clicks. A click on a link whose URL has brand=… is sent to Adtrak as a
    "brandclick" conversion for this visitor. The link opens normally, with no delay. */
 (function () {
-  var ADLEX = '__ADLEX_URL__';
+  var ADTRAK = '__ADTRAK_URL__';
 
   function getCookie(name) {
     var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
@@ -11,7 +11,7 @@
 
   function report(link) {
     var se = getCookie('se');
-    if (!se) return; // no AdLex click id yet: nothing to attribute
+    if (!se) return; // no Adtrak click id yet: nothing to attribute
     var url;
     try {
       url = new URL(link.href, window.location.href);
@@ -25,7 +25,7 @@
       link_type: url.searchParams.get('link_type') || '',
       page_url: getCookie('page_url'),
     });
-    var endpoint = ADLEX + '/postback?' + q.toString();
+    var endpoint = ADTRAK + '/postback?' + q.toString();
     // sendBeacon survives the page navigating away and never blocks the click
     if (!(navigator.sendBeacon && navigator.sendBeacon(endpoint))) {
       fetch(endpoint, { method: 'POST', keepalive: true, mode: 'no-cors' }).catch(function () {});

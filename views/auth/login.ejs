@@ -1,11 +1,19 @@
-<%- include('../partials/head', { title }) %>
-<div class="login-card">
-  <h1><%= appName %></h1>
-  <form method="post" action="/login" class="form">
-    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <label>Email <input type="email" name="email" value="<%= email %>" required autofocus></label>
-    <label>Password <input type="password" name="password" required></label>
-    <button class="btn btn-primary">Log in</button>
-  </form>
+<%- include('../partials/head', { title, error: null }) %>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-brand"><span class="login-mark">A</span></div>
+    <h1><%= appName %></h1>
+    <p class="login-sub">Sign in to your tracking workspace</p>
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="flash flash-error login-error"><%= error %></div>
+    <% } %>
+    <form method="post" action="/login" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label>Email <input type="email" name="email" value="<%= email %>" required autofocus autocomplete="email"></label>
+      <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn btn-primary">Log in</button>
+    </form>
+    <p class="login-foot">Secure sign-in for the Adtrak dashboard</p>
+  </div>
 </div>
 <%- include('../partials/foot') %>

@@ -1,0 +1,44 @@
+<%- include('../partials/head', { title }) %>
+<div class="page-head">
+  <h1><%= item.name %> <span class="badge badge-<%= item.status %>"><%= item.status %></span></h1>
+  <div>
+    <% if (user.role === 'admin') { %><a class="btn btn-primary" href="/networks/<%= item.id %>/edit">Edit</a><% } %>
+    <a class="btn" href="/networks">Back to list</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Details</h2>
+    <dl class="kv">
+      <dt>Domain</dt><dd><% if (item.domain) { %><a href="<%= item.domain %>" target="_blank" rel="noopener"><%= item.domain %></a><% } else { %><span class="muted">—</span><% } %></dd>
+      <dt>Postback URL template</dt><dd><% if (item.postbackUrl) { %><code><%= item.postbackUrl %></code><% } else { %><span class="muted">—</span><% } %></dd>
+      <dt>Currency</dt><dd><%= item.currency %></dd>
+      <dt>Created</dt><dd><%= dt(item.createdAt) %></dd>
+      <dt>Updated</dt><dd><%= dt(item.updatedAt) %></dd>
+    </dl>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Offers in this network</h2>
+      <% if (networkOffers && networkOffers.length) { %>
+        <table class="table">
+          <thead><tr><th>Name</th><th>Payout</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <% for (const o of networkOffers) { %>
+              <tr>
+                <td><a href="/offers/<%= o.id %>"><%= o.name %></a></td>
+                <td class="num"><%= money(o.payout) %> <%= o.currency %></td>
+                <td><span class="badge badge-<%= o.status %>"><%= o.status %></span></td>
+                <td class="actions"><a class="btn btn-sm" href="/offers/<%= o.id %>">Open</a></td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      <% } else { %>
+        <p class="muted">No offers in this network yet.</p>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

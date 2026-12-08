@@ -29,5 +29,7 @@ export function requireAdmin(req, res, next) {
 export function requireWriteRole(req, res, next) {
   if (req.method === 'GET' || req.method === 'HEAD') return next();
   if (req.path === '/logout') return next();
+  // Self-service account pages act only on the signed-in user (id from the session).
+  if (req.path === '/profile' || req.path.startsWith('/profile/') || req.path === '/settings') return next();
   return requireAdmin(req, res, next);
 }

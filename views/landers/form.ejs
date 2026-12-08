@@ -11,8 +11,8 @@
     </div>
     <label>URL <input type="url" name="url" value="<%= item.url || '' %>" placeholder="https://example.com/landing" required style="width:100%">
       <span class="hint">The landing page URL. Tracking parameters (clickid, t1...t20, etc.) will be appended when visitors arrive from a campaign.</span></label>
-    <label>Notes <textarea name="notes" rows="3" style="width:100%"><%= item.notes || '' %></textarea>
-      <span class="hint">Internal notes about this landing page.</span></label>
+    <label>Tags <input type="text" name="tags" value="<%= (item.tags || []).join(', ') %>" placeholder="e.g. weightloss, fitness, cpa, sweepstakes" style="width:100%">
+      <span class="hint">Comma-separated tags for filtering and organization (max 20).</span></label>
   </div>
   <button class="btn btn-primary"><%= isNew ? 'Create landing page' : 'Save changes' %></button>
 </form>

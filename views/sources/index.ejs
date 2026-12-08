@@ -1,10 +1,20 @@
 <%- include('../partials/head', { title }) %>
 <div class="page-head"><h1>Traffic sources</h1>
-  <% if (user.role === 'admin') { %><div>
-    <a class="btn" href="/sources/new?preset=propellerads">+ PropellerAds</a>
-    <a class="btn" href="/sources/new?preset=facebook">+ Facebook</a>
-    <a class="btn" href="/sources/new?preset=bing">+ Bing</a>
-    <a class="btn" href="/sources/new?preset=website">+ Website</a>
+  <% if (user.role === 'admin') { %><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <div class="dropdown" data-dropdown style="flex:none">
+      <button type="button" class="btn js-dropdown-btn" aria-haspopup="true" aria-expanded="false">+ Template <span class="chev">▾</span></button>
+      <div class="dropdown-menu" role="menu" style="min-width:200px">
+        <a role="menuitem" href="/sources/new?preset=propellerads">PropellerAds</a>
+        <a role="menuitem" href="/sources/new?preset=facebook">Facebook Ads</a>
+        <a role="menuitem" href="/sources/new?preset=bing">Microsoft Ads (Bing)</a>
+        <a role="menuitem" href="/sources/new?preset=google">Google Ads</a>
+        <a role="menuitem" href="/sources/new?preset=tiktok">TikTok Ads</a>
+        <a role="menuitem" href="/sources/new?preset=twitter">X (Twitter) Ads</a>
+        <a role="menuitem" href="/sources/new?preset=snapchat">Snapchat Ads</a>
+        <div class="dropdown-divider"></div>
+        <a role="menuitem" href="/sources/new?preset=website">Website (Generic)</a>
+      </div>
+    </div>
     <a class="btn btn-primary" href="/sources/new">New source</a>
   </div><% } %>
 </div>
@@ -22,7 +32,7 @@
       <td class="num"><%= num(st.clicks || 0) %></td>
       <td class="num"><%= money(st.cost || 0) %></td>
       <td class="actions">
-        <a class="btn btn-sm" href="/triggers?sourceId=<%= s.id %>">Triggers</a>
+        <a class="btn btn-sm" href="/triggers?sourceId=<%= s.id %>">Postback</a>
         <% if (user.role === 'admin') { %>
           <a class="btn btn-sm" href="/sources/<%= s.id %>/edit">Edit</a>
           <form method="post" action="/sources/<%= s.id %>/delete" class="inline js-confirm" data-confirm="Delete source <%= s.name %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-danger">Delete</button></form>

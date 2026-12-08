@@ -1,0 +1,26 @@
+<%- include('../partials/head', { title }) %>
+<div class="page-head"><h1>Campaign Links</h1></div>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Campaign</th><th>Traffic source</th><th>Click URL</th><th>Postback URL</th><th></th></tr></thead>
+  <tbody>
+  <% if (rows.length === 0) { %><tr><td colspan="5" class="muted">No campaigns yet.</td></tr><% } %>
+  <% for (const c of rows) { const src = sourceMap.get(c.sourceId); %>
+    <tr>
+      <td><a href="/campaigns/<%= c.id %>"><%= c.name %></a></td>
+      <td><%= src ? src.name : '<span class="muted">(deleted)</span>' %></td>
+      <td>
+        <% if (src) { %>
+          <code><%= baseUrl %>/click/<%= c.key %>?clickid={clickid}&cost={cost}</code>
+        <% } else { %>
+          <span class="muted">No source</span>
+        <% } %>
+      </td>
+      <td><code><%= baseUrl %>/postback?clickid={clickid}&payout={payout}&status={status}&txid={txid}<%= c.postbackToken ? '&token=' + c.postbackToken : '' %></code></td>
+      <td class="actions"><a class="btn btn-sm" href="/campaign-links/<%= c.id %>">Details</a></td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/foot') %>

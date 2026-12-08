@@ -9,6 +9,7 @@ import * as landers from './landers.js';
 
 const col = () => getDb().collection('campaigns');
 export const STATUSES = ['active', 'paused', 'archived'];
+export const COST_MODELS = ['cpc', 'cpm'];
 
 const bundles = new TtlCache(10000);
 export function invalidateBundles() {
@@ -35,6 +36,19 @@ export async function getByKey(key) {
   return qs.empty ? null : toObj(qs.docs[0]);
 }
 
+/** Weighted random pick among active items with weight > 0. Returns null when none. */
+function pickWeighted(items, rand = Math.random) {
+  const eligible = items.filter((o) => o.weight > 0);
+  if (eligible.length === 0) return null;
+  const total = eligible.reduce((s, o) => s + o.weight, 0);
+  let r = rand() * total;
+  for (const o of eligible) {
+    r -= o.weight;
+    if (r < 0) return o;
+  }
+  return eligible[eligible.length - 1];
+}
+
 /** Campaign + source + resolved offers + lander, cached for the click hot path. */
 export async function getBundleByKey(key) {
   const hit = bundles.get(key);
@@ -49,7 +63,9 @@ export async function getBundleByKey(key) {
     const offer = toObj(await db.collection('offers').doc(entry.offerId).get());
     if (offer) offers.push({ ...offer, weight: Number(entry.weight) || 0 });
   }
-  const lander = campaign.landerId ? toObj(await db.collection('landers').doc(campaign.landerId).get()) : null;
+  let lander = null;
+  const landerEntry = pickWeighted(campaign.landers || []);
+  if (landerEntry) lander = toObj(await db.collection('landers').doc(landerEntry.landerId).get());
   return bundles.set(key, { campaign, source, offers, lander });
 }
 
@@ -68,13 +84,30 @@ export function offersFromBody(body) {
   return out;
 }
 
+/** Parse repeated landerId/weight form fields into [{landerId, weight}]. */
+export function landersFromBody(body) {
+  const ids = [].concat(body.landerId || []);
+  const weights = [].concat(body.landerWeight || []);
+  const out = [];
+  const seen = new Set();
+  ids.forEach((landerId, i) => {
+    if (!landerId || seen.has(landerId)) return;
+    seen.add(landerId);
+    const w = Math.max(0, Math.min(1000, Math.round(Number(weights[i]) || 0)));
+    out.push({ landerId, weight: w });
+  });
+  return out;
+}
+
 function fromBody(body) {
   return {
     name: String(body.name || '').trim(),
     sourceId: String(body.sourceId || ''),
-    landerId: String(body.landerId || '').trim() || null,
+    landers: landersFromBody(body),
     offers: offersFromBody(body),
+    costModel: COST_MODELS.includes(body.costModel) ? body.costModel : 'cpc',
     costPerClick: Math.max(0, Number(body.costPerClick) || 0),
+    costPerMille: Math.max(0, Number(body.costPerMille) || 0),
     fallbackUrl: String(body.fallbackUrl || '').trim(),
     status: body.status || 'active',
     allowLp: !!body.allowLp,
@@ -86,13 +119,18 @@ async function validate(data) {
   if (!data.sourceId || !(await getDb().collection('sources').doc(data.sourceId).get()).exists) {
     throw new HttpError(400, 'Traffic source is required');
   }
-  if (data.landerId && !(await getDb().collection('landers').doc(data.landerId).get()).exists) {
-    throw new HttpError(400, 'Unknown landing page selected');
+  if (data.landers && data.landers.length > 0) {
+    for (const l of data.landers) {
+      if (!(await getDb().collection('landers').doc(l.landerId).get()).exists) throw new HttpError(400, 'Unknown landing page selected');
+    }
   }
   if (data.offers.length === 0) throw new HttpError(400, 'Add at least one offer');
   for (const o of data.offers) {
     if (!(await getDb().collection('offers').doc(o.offerId).get()).exists) throw new HttpError(400, 'Unknown offer selected');
   }
+  if (!COST_MODELS.includes(data.costModel)) throw new HttpError(400, 'Invalid cost model');
+  if (data.costModel === 'cpm' && data.costPerMille <= 0) throw new HttpError(400, 'CPM cost must be greater than 0');
+  if (data.costModel === 'cpc' && data.costPerClick <= 0) throw new HttpError(400, 'CPC cost must be greater than 0');
   if (data.fallbackUrl && !/^https?:\/\/.+/i.test(data.fallbackUrl)) throw new HttpError(400, 'Fallback URL must be http(s)');
   if (!STATUSES.includes(data.status)) throw new HttpError(400, 'Invalid status');
 }

@@ -4,7 +4,13 @@
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <div class="row">
     <label>Name <input type="text" name="name" value="<%= item.name || '' %>" required maxlength="80"></label>
-    <label>Affiliate network <input type="text" name="network" value="<%= item.network || '' %>" maxlength="80"></label>
+    <label>Affiliate network
+      <select name="networkId">
+        <option value="">— select network —</option>
+        <% for (const n of networkList) { %><option value="<%= n.id %>" <%= item.networkId === n.id ? 'selected' : '' %>><%= n.name %> (<%= n.currency %>)</option><% } %>
+      </select>
+      <span class="hint">Optional. Manage networks under <a href="/networks">Affiliate Networks</a>.</span>
+    </label>
   </div>
   <label>Offer URL <input type="url" name="url" value="<%= item.url || '' %>" required placeholder="https://network.example/offer?s1={clickid}&s2={t1}">
     <span class="hint">Put <code>{clickid}</code> where the network expects its click/sub id so postbacks can be matched.</span></label>
