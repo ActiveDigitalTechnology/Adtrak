@@ -45,7 +45,7 @@ export const NAV = [
   { href: '/sources', label: 'Traffic Sources' },
   { href: '/triggers', label: 'Postback' },
   { href: '/integration', label: 'Integration' },
-  { href: '/qa', label: 'QA', role: 'admin' },
+  { href: '/qa', label: 'Test Traffic', role: 'admin' },
   { href: '/realtime', label: 'Real-Time' },
   {
     label: 'Reports',

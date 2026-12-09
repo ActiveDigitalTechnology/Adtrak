@@ -1,5 +1,5 @@
 <%- include('../partials/head', { title }) %>
-<div class="page-head"><h1>Campaigns</h1><% if (user.role === 'admin') { %><a class="btn btn-primary" href="/campaigns/new">New campaign</a><% } %></div>
+<div class="page-head"><h1>Campaigns</h1><% if (user.role === 'admin') { %><a class="btn btn-primary" href="/campaigns/new">+ New campaign</a><% } %></div>
 <div class="table-wrap">
 <table class="table">
   <thead><tr><th>Name</th><th>Key</th><th>Source</th><th>Status</th><th class="num">Offers</th><th class="num">Clicks today</th><th class="num">Conv. today</th><th class="num">Revenue today</th><th></th></tr></thead>
@@ -16,9 +16,10 @@
       <td class="num"><%= num(s.conversions || 0) %></td>
       <td class="num"><%= money(s.revenue || 0) %></td>
       <td class="actions">
-        <a class="btn btn-sm" href="/campaigns/<%= c.id %>">Open</a>
+        <a class="btn btn-sm" href="/campaigns/<%= c.id %>">View</a>
         <a class="btn btn-sm" href="/campaign-links/<%= c.id %>">Links</a>
-        <% if (user.role === 'admin') { %><a class="btn btn-sm" href="/campaigns/<%= c.id %>/edit">Edit</a><% } %>
+        <% if (user.role === 'admin') { %><a class="btn btn-sm" href="/campaigns/<%= c.id %>/edit">Edit</a>
+        <form method="post" action="/campaigns/<%= c.id %>/delete" style="display:inline" onsubmit="return confirm('Delete this campaign?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm" type="submit" title="Delete">🗑</button></form><% } %>
       </td>
     </tr>
   <% } %>
