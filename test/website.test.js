@@ -357,6 +357,6 @@ test('/se/ with ?click=<campaign key> attributes the landing to that campaign', 
   assert.equal((await recordConversion({ clickid: id, payout: 10, token: 'camptok' })).text, 'OK');
   const { aggregate } = await import('../src/services/reports.js');
   const { total } = await aggregate({ from: 0, to: Date.now() + 1000, groupBy: 'campaignId', filter: { campaignId: 'cclassic' } });
-  assert.equal(total.clicks, 1);
+  assert.equal(total.views, 1);
   assert.equal(total.conversions, 1);
 });

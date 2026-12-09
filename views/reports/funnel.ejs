@@ -24,30 +24,18 @@
 <div class="funnel">
   <div class="funnel-stage">
     <div class="funnel-bar" style="width:100%;background:var(--primary)">
-      <span class="funnel-label">Total Clicks</span>
-      <span class="funnel-value"><%= num(data.totalClicks) %></span>
+      <span class="funnel-label">Views (Page Loads)</span>
+      <span class="funnel-value"><%= num(data.views || data.totalClicks) %></span>
     </div>
   </div>
   <div class="funnel-stage">
-    <div class="funnel-bar" style="width:<%= data.totalClicks ? Math.max(5, (data.humanClicks / data.totalClicks * 100)) : 5 %>%;background:var(--success)">
-      <span class="funnel-label">Human Clicks</span>
-      <span class="funnel-value"><%= num(data.humanClicks) %> (<%= data.totalClicks ? (data.humanClicks / data.totalClicks * 100).toFixed(1) : 0 %>%)</span>
+    <div class="funnel-bar" style="width:<%= (data.views||data.totalClicks) ? Math.max(5, ((data.realClicks||0) / (data.views||data.totalClicks) * 100)) : 5 %>%;background:var(--success)">
+      <span class="funnel-label">Clicks (Offer Clicks)</span>
+      <span class="funnel-value"><%= num(data.realClicks || 0) %> (<%= (data.viewToClick * 100).toFixed(1) %>%)</span>
     </div>
   </div>
   <div class="funnel-stage">
-    <div class="funnel-bar" style="width:<%= data.totalClicks ? Math.max(5, (data.uniqueIPs / data.totalClicks * 100)) : 5 %>%;background:var(--accent)">
-      <span class="funnel-label">Unique IPs</span>
-      <span class="funnel-value"><%= num(data.uniqueIPs) %></span>
-    </div>
-  </div>
-  <div class="funnel-stage">
-    <div class="funnel-bar" style="width:<%= data.totalClicks ? Math.max(5, (data.brandClicks / data.totalClicks * 100)) : 5 %>%;background:#ff9f1c">
-      <span class="funnel-label">Brand Clicks</span>
-      <span class="funnel-value"><%= num(data.brandClicks) %> (<%= (data.clickToBrand * 100).toFixed(1) %>%)</span>
-    </div>
-  </div>
-  <div class="funnel-stage">
-    <div class="funnel-bar" style="width:<%= data.totalClicks ? Math.max(5, (data.sales / data.totalClicks * 100)) : 5 %>%;background:var(--success)">
+    <div class="funnel-bar" style="width:<%= (data.views||data.totalClicks) ? Math.max(5, (data.sales / (data.views||data.totalClicks) * 100)) : 5 %>%;background:#ff9f1c">
       <span class="funnel-label">Conversions (Sales)</span>
       <span class="funnel-value"><%= num(data.sales) %> (<%= (data.clickToSale * 100).toFixed(2) %>%)</span>
     </div>
@@ -58,16 +46,12 @@
   <h2>Funnel Metrics</h2>
   <table class="table">
     <tbody>
-      <tr><td>Total Clicks</td><td class="num"><%= num(data.totalClicks) %></td></tr>
-      <tr><td>Bot Clicks</td><td class="num neg"><%= num(data.botClicks) %> (<%= data.totalClicks ? (data.botClicks / data.totalClicks * 100).toFixed(1) : 0 %>%)</td></tr>
-      <tr><td>Human Clicks</td><td class="num pos"><%= num(data.humanClicks) %></td></tr>
-      <tr><td>Unique IPs</td><td class="num"><%= num(data.uniqueIPs) %></td></tr>
-      <tr><td>Brand Clicks (Outclicks)</td><td class="num"><%= num(data.brandClicks) %></td></tr>
-      <tr><td>Sales Conversions</td><td class="num pos"><%= num(data.sales) %></td></tr>
+      <tr><td>Views (Page Loads)</td><td class="num"><%= num(data.views || data.totalClicks) %></td></tr>
+      <tr><td>Clicks (Offer Clicks)</td><td class="num"><%= num(data.realClicks || 0) %></td></tr>
+      <tr><td>Conversions (Sales)</td><td class="num pos"><%= num(data.sales) %></td></tr>
       <tr><td>Revenue</td><td class="num pos"><%= money(data.revenue) %></td></tr>
-      <tr><td>Click → Brand Rate</td><td class="num"><%= (data.clickToBrand * 100).toFixed(2) %>%</td></tr>
-      <tr><td>Click → Sale Rate</td><td class="num"><%= (data.clickToSale * 100).toFixed(2) %>%</td></tr>
-      <tr><td>Brand → Sale Rate</td><td class="num"><%= (data.brandToSale * 100).toFixed(2) %>%</td></tr>
+      <tr><td>View → Click Rate</td><td class="num"><%= ((data.viewToClick || 0) * 100).toFixed(2) %>%</td></tr>
+      <tr><td>Click → Sale Rate</td><td class="num"><%= ((data.clickToSale || 0) * 100).toFixed(2) %>%</td></tr>
     </tbody>
   </table>
 </div>

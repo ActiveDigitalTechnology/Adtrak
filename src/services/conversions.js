@@ -58,7 +58,7 @@ export async function recordConversion(params, { ip = '', queue = true, trusted 
 
   // Fingerprint-based dedup: catch duplicate conversions without txid (after auth, non-brand only)
   const fp = conversionFingerprint({ ...click, status, brand: str(params.brand, 64) });
-  if (!txid && status !== 'brandclick') {
+  if (!txid && status !== 'brandclick' && click.ip) {
     const existingFp = await db.collection('conversions').where('fingerprint', '==', fp).limit(1).get();
     if (!existingFp.empty && existingFp.docs[0].data().clickId !== clickId) {
       return { code: 200, text: 'DUPLICATE (fingerprint)' };

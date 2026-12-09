@@ -277,6 +277,7 @@ export async function handleClick(req, res) {
     botType: botInfo.botType,
     botReasons: botInfo.reasons.join(','),
     duplicateClick,
+    type: 'click',
     converted: false,
     convertedAt: null,
     revenue: 0,
