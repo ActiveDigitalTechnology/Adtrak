@@ -13,8 +13,10 @@
       <td><span class="badge badge-<%= l.status %>"><%= l.status %></span></td>
       <td><%= dt(l.createdAt) %></td>
       <td class="actions">
-        <a class="btn btn-sm" href="/landers/<%= l.id %>">Open</a>
-        <% if (user.role === 'admin') { %><a class="btn btn-sm" href="/landers/<%= l.id %>/edit">Edit</a><% } %>
+        <a class="btn btn-sm" href="/landers/<%= l.id %>">Preview</a>
+        <% if (user.role === 'admin') { %><a class="btn btn-sm" href="/landers/<%= l.id %>/edit">Edit</a>
+        <form method="post" action="/landers/<%= l.id %>/clone" style="display:inline"><button class="btn btn-sm" style="background:#0d6efd;color:#fff;border-color:#0d6efd">Clone</button></form>
+        <form method="post" action="/landers/<%= l.id %>/delete" style="display:inline" onsubmit="return confirm('Delete this landing page?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-danger">Delete</button></form><% } %>
       </td>
     </tr>
   <% } %>

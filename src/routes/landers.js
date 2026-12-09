@@ -49,6 +49,15 @@ landersRouter.post('/:id', async (req, res) => {
   }
 });
 
+
+landersRouter.post('/:id/clone', async (req, res) => {
+  const existing = await landers.getById(req.params.id);
+  if (!existing) return res.status(404).send('Not found');
+  const body = { name: existing.name + ' (copy)', url: existing.url, tags: existing.tags, status: existing.status };
+  const item = await landers.create(body);
+  flash(req, 'success', 'Landing page cloned');
+  res.redirect('/landers/' + item.id);
+});
 landersRouter.post('/:id/delete', async (req, res) => {
   try {
     await landers.remove(req.params.id);

@@ -43,7 +43,7 @@ export const NAV = [
   { href: '/offers', label: 'Offers' },
   { href: '/networks', label: 'Affiliate Networks' },
   { href: '/sources', label: 'Traffic Sources' },
-  { href: '/triggers', label: 'Postback' },
+  { href: '/triggers', label: 'Postbacks' },
   { href: '/integration', label: 'Integration' },
   { href: '/qa', label: 'Test Traffic', role: 'admin' },
   { href: '/realtime', label: 'Real-Time' },
