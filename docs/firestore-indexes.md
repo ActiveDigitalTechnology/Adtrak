@@ -1,6 +1,6 @@
-# Firestore Composite Indexes for AdLex
+# Firestore Composite Indexes for Adtrak
 
-This document lists all composite indexes required for AdLex when using `DB_DRIVER=firestore`.
+This document lists all composite indexes required for Adtrak when using `DB_DRIVER=firestore`.
 
 Run these commands to create the indexes, or use the `firestore.indexes.json` file with `firebase deploy --only firestore:indexes`.
 

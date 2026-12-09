@@ -88,7 +88,7 @@ export function preflight(req, res) {
 
 /**
  * ?click=<campaign key> on the landing (forwarded to /se/ by the site's session.js): the visit belongs
- * to that adlex campaign — e.g. a Bing ad whose final URL ends with &click=fteyh7mf.
+ * to that Adtrak campaign — e.g. a Bing ad whose final URL ends with &click=fteyh7mf.
  * Unknown or archived keys are ignored and the click stays a plain site click.
  */
 async function campaignFromQuery(query) {
@@ -172,7 +172,7 @@ export async function handleSession(req, res) {
  * /pc/ — the db.bestoffers.biz event endpoint, kept compatible:
  *  - brand click from the site's brand-click.js:
  *      /pc/?record_source=site&event_type=brandclick&brand=…&link_type=…&event_id=<se>
- *    -> `brandclick` conversion (registered Site required, no token), same as the adlex-mode flow;
+ *    -> `brandclick` conversion (registered Site required, no token), same as the Adtrak-mode flow;
  *  - anything else is an affiliate-network postback (legacy defaults record_source=postback,
  *    event_type=converssion): /pc/?event_id=<se>&revenue=…&brand=…&event_name=…
  *    -> sale conversion; the traffic source's postback token applies when one is set.
@@ -203,7 +203,7 @@ export async function handleLegacyEvent(req, res) {
 }
 
 /**
- * Brand click from adlex-brand-click.js: /postback?clickid=<se>&status=brandclick&brand=…&link_type=…
+ * Brand click from Adtrak-brand-click.js: /postback?clickid=<se>&status=brandclick&brand=…&link_type=…
  * Sent from the browser, so it cannot carry the postback token; instead it must come from a
  * registered Site (Origin/Referer). Always payout 0, one conversion per click and brand.
  */
