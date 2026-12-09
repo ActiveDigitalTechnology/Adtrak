@@ -32,6 +32,22 @@ function str(v, max) {
 export const AD_CLICK_PARAMS = ['gclid', 'msclkid', 'fbclid', 'wbraid', 'gbraid'];
 
 /** First ad-platform click id present in the query, e.g. { adClickId: 'Cj0K…', adClickType: 'gclid' }. */
+/** Parse user-agent into device type and OS. */
+export function parseUA(ua) {
+  const s = String(ua || "").toLowerCase();
+  let device = "desktop";
+  if (/mobile|iphone|ipod|android.*mobile|windows phone|blackberry/i.test(s)) device = "mobile";
+  else if (/tablet|ipad|android(?!.*mobile)/i.test(s)) device = "tablet";
+  let os = "other";
+  if (/windows/i.test(s)) os = "Windows";
+  else if (/mac os x|macos/i.test(s)) os = "macOS";
+  else if (/iphone|ipad|ios/i.test(s)) os = "iOS";
+  else if (/android/i.test(s)) os = "Android";
+  else if (/linux/i.test(s)) os = "Linux";
+  else if (/cros/i.test(s)) os = "ChromeOS";
+  return { device, os };
+}
+
 export function adClick(query) {
   for (const k of AD_CLICK_PARAMS) {
     const v = str(query[k], 512);
@@ -151,6 +167,7 @@ export async function handleClick(req, res) {
     ...qaTag(req.query),
     ip: req.ip || '',
     ua: str(req.get('user-agent'), 512),
+    ...parseUA(str(req.get('user-agent'), 512)),
     referer: str(req.get('referer'), 1024),
     country: str(req.get('cloudfront-viewer-country') || req.get('x-country'), 2).toUpperCase(),
     bot: botInfo.isBot,

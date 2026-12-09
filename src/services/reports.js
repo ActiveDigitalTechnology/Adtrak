@@ -6,6 +6,11 @@ export const GROUPS = [
   ['campaigns', 'Campaigns', 'campaignId'],
   ['offers', 'Offers', 'offerId'],
   ['sources', 'Traffic sources', 'sourceId'],
+  ['landers', 'Landing pages', 'landerId'],
+  ['country', 'Country', 'country'],
+  ['device', 'Device', 'device'],
+  ['os', 'OS', 'os'],
+  ['adClickType', 'Ad click type', 'adClickType'],
 ];
 
 function emptyRow(key) {
