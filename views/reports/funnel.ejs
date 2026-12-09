@@ -1,0 +1,82 @@
+<%- include('../partials/head', { title }) %>
+<div class="page-head"><h1>Conversion Funnel</h1></div>
+<%- include('../partials/daterange', { range, presets, extra: {} }) %>
+
+<div class="card" style="margin-bottom:16px">
+  <form method="get" action="/funnel" class="form" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end">
+    <input type="hidden" name="preset" value="<%= range.preset === 'custom' ? '' : range.preset %>">
+    <input type="hidden" name="from" value="<%= range.preset === 'custom' ? range.fromDay : '' %>">
+    <input type="hidden" name="to" value="<%= range.preset === 'custom' ? range.toDay : '' %>">
+    <label style="min-width:160px">Campaign ID
+      <input type="text" name="campaignId" value="<%= filter.campaignId || '' %>" placeholder="All campaigns">
+    </label>
+    <label style="min-width:160px">Source ID
+      <input type="text" name="sourceId" value="<%= filter.sourceId || '' %>" placeholder="All sources">
+    </label>
+    <label style="min-width:160px">Offer ID
+      <input type="text" name="offerId" value="<%= filter.offerId || '' %>" placeholder="All offers">
+    </label>
+    <button class="btn btn-primary" type="submit">Apply</button>
+    <a class="btn" href="/funnel">Clear</a>
+  </form>
+</div>
+
+<div class="funnel">
+  <div class="funnel-stage">
+    <div class="funnel-bar" style="width:100%;background:var(--primary)">
+      <span class="funnel-label">Total Clicks</span>
+      <span class="funnel-value"><%= num(data.totalClicks) %></span>
+    </div>
+  </div>
+  <div class="funnel-stage">
+    <div class="funnel-bar" style="width:<%= data.totalClicks ? Math.max(5, (data.humanClicks / data.totalClicks * 100)) : 5 %>%;background:var(--success)">
+      <span class="funnel-label">Human Clicks</span>
+      <span class="funnel-value"><%= num(data.humanClicks) %> (<%= data.totalClicks ? (data.humanClicks / data.totalClicks * 100).toFixed(1) : 0 %>%)</span>
+    </div>
+  </div>
+  <div class="funnel-stage">
+    <div class="funnel-bar" style="width:<%= data.totalClicks ? Math.max(5, (data.uniqueIPs / data.totalClicks * 100)) : 5 %>%;background:var(--accent)">
+      <span class="funnel-label">Unique IPs</span>
+      <span class="funnel-value"><%= num(data.uniqueIPs) %></span>
+    </div>
+  </div>
+  <div class="funnel-stage">
+    <div class="funnel-bar" style="width:<%= data.totalClicks ? Math.max(5, (data.brandClicks / data.totalClicks * 100)) : 5 %>%;background:#ff9f1c">
+      <span class="funnel-label">Brand Clicks</span>
+      <span class="funnel-value"><%= num(data.brandClicks) %> (<%= (data.clickToBrand * 100).toFixed(1) %>%)</span>
+    </div>
+  </div>
+  <div class="funnel-stage">
+    <div class="funnel-bar" style="width:<%= data.totalClicks ? Math.max(5, (data.sales / data.totalClicks * 100)) : 5 %>%;background:var(--success)">
+      <span class="funnel-label">Conversions (Sales)</span>
+      <span class="funnel-value"><%= num(data.sales) %> (<%= (data.clickToSale * 100).toFixed(2) %>%)</span>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>Funnel Metrics</h2>
+  <table class="table">
+    <tbody>
+      <tr><td>Total Clicks</td><td class="num"><%= num(data.totalClicks) %></td></tr>
+      <tr><td>Bot Clicks</td><td class="num neg"><%= num(data.botClicks) %> (<%= data.totalClicks ? (data.botClicks / data.totalClicks * 100).toFixed(1) : 0 %>%)</td></tr>
+      <tr><td>Human Clicks</td><td class="num pos"><%= num(data.humanClicks) %></td></tr>
+      <tr><td>Unique IPs</td><td class="num"><%= num(data.uniqueIPs) %></td></tr>
+      <tr><td>Brand Clicks (Outclicks)</td><td class="num"><%= num(data.brandClicks) %></td></tr>
+      <tr><td>Sales Conversions</td><td class="num pos"><%= num(data.sales) %></td></tr>
+      <tr><td>Revenue</td><td class="num pos"><%= money(data.revenue) %></td></tr>
+      <tr><td>Click → Brand Rate</td><td class="num"><%= (data.clickToBrand * 100).toFixed(2) %>%</td></tr>
+      <tr><td>Click → Sale Rate</td><td class="num"><%= (data.clickToSale * 100).toFixed(2) %>%</td></tr>
+      <tr><td>Brand → Sale Rate</td><td class="num"><%= (data.brandToSale * 100).toFixed(2) %>%</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<style>
+.funnel { display:flex; flex-direction:column; gap:8px; margin:16px 0; }
+.funnel-stage { display:flex; align-items:center; }
+.funnel-bar { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-radius:8px; color:#fff; font-weight:600; min-width:120px; transition:width .3s; }
+.funnel-label { font-size:14px; }
+.funnel-value { font-size:13px; opacity:.9; }
+</style>
+<%- include('../partials/foot') %>

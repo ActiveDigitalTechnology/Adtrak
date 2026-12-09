@@ -7,6 +7,7 @@ import { config } from '../config.js';
 import { fireForEvent } from './postbacks.js';
 import { pageNewestFirst } from './clicks.js';
 import { tValues } from '../lib/tparams.js';
+import { emitConversion } from '../lib/realtime.js';
 
 export const REJECTED_STATUSES = new Set(['rejected', 'refund', 'chargeback', 'cancelled', 'canceled']);
 /** Conversion type sent by the website (adlex-brand-click.js) when a visitor clicks an offer. */
@@ -123,6 +124,7 @@ export async function recordConversion(params, { ip = '', queue = true, trusted 
   }
 
   const conversion = { id, ...(await ref.get()).data() };
+  emitConversion(conversion);
   if (config.logClicks) logger.info({ msg: 'postback', clickid: clickId, result, status, payout, txid });
   fireForEvent('conversion', { click, campaign: campaign || {}, offer: offer || {}, source: source || {}, conversion }).catch((err) =>
     logger.error({ msg: 'trigger firing failed', err: String(err) }),

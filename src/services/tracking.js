@@ -9,6 +9,8 @@ import { fireForEvent } from './postbacks.js';
 import { T_KEYS, tValue } from '../lib/tparams.js';
 import { findByHost } from './sites.js';
 import { detectBot, getBotFlag } from '../lib/botdetect.js';
+import { emitClick } from '../lib/realtime.js';
+import { UAParser } from 'ua-parser-js';
 
 /** Weighted random pick among active offers with weight > 0. Returns null when none. */
 export function pickOffer(offers, rand = Math.random) {
@@ -31,21 +33,87 @@ function str(v, max) {
 
 export const AD_CLICK_PARAMS = ['gclid', 'msclkid', 'fbclid', 'wbraid', 'gbraid'];
 
-/** First ad-platform click id present in the query, e.g. { adClickId: 'Cj0K…', adClickType: 'gclid' }. */
-/** Parse user-agent into device type and OS. */
+/** Parse user-agent into detailed device/browser/OS info using ua-parser-js. */
 export function parseUA(ua) {
-  const s = String(ua || "").toLowerCase();
-  let device = "desktop";
-  if (/mobile|iphone|ipod|android.*mobile|windows phone|blackberry/i.test(s)) device = "mobile";
-  else if (/tablet|ipad|android(?!.*mobile)/i.test(s)) device = "tablet";
-  let os = "other";
-  if (/windows/i.test(s)) os = "Windows";
-  else if (/mac os x|macos/i.test(s)) os = "macOS";
-  else if (/iphone|ipad|ios/i.test(s)) os = "iOS";
-  else if (/android/i.test(s)) os = "Android";
-  else if (/linux/i.test(s)) os = "Linux";
-  else if (/cros/i.test(s)) os = "ChromeOS";
-  return { device, os };
+  const parser = new UAParser(ua || '');
+  const result = parser.getResult();
+  const deviceType = result.device.type || 'desktop';
+  return {
+    device: deviceType,
+    os: result.os.name || 'other',
+    osVersion: result.os.version || '',
+    browser: result.browser.name || 'other',
+    browserVersion: result.browser.version || '',
+    deviceVendor: result.device.vendor || '',
+    deviceModel: result.device.model || '',
+  };
+}
+
+/** Parse referrer into domain, path, and search keywords. */
+export function parseReferrer(referrer) {
+  const raw = str(referrer, 1024);
+  if (!raw) return { referrerDomain: '', referrerPath: '', referrerKeywords: '' };
+  try {
+    const u = new URL(raw);
+    let keywords = '';
+    // Extract search keywords from common search engines
+    const searchParams = u.searchParams;
+    keywords = searchParams.get('q') || searchParams.get('query') || searchParams.get('search') || searchParams.get('p') || '';
+    return {
+      referrerDomain: u.hostname.toLowerCase(),
+      referrerPath: u.pathname,
+      referrerKeywords: str(keywords, 255),
+    };
+  } catch {
+    return { referrerDomain: '', referrerPath: '', referrerKeywords: '' };
+  }
+}
+
+/** Extract UTM parameters from query string. */
+export function extractUTM(query) {
+  const utm = {};
+  const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  for (const k of keys) {
+    const v = str(query[k], 255);
+    if (v) utm[k] = v;
+  }
+  return utm;
+}
+
+/** Geo-lookup from IP using free ip-api.com (cached, 45 req/min limit). */
+const geoCache = new Map();
+const GEO_CACHE_TTL = 3600000; // 1 hour
+
+export async function geoLookup(ip) {
+  if (!ip || ip === '::1' || ip === '127.0.0.1' || ip.startsWith('::ffff:127.')) {
+    return { country: '', city: '', region: '', isp: '', asn: '', timezone: '', lat: 0, lon: 0 };
+  }
+  const cached = geoCache.get(ip);
+  if (cached && Date.now() - cached.ts < GEO_CACHE_TTL) return cached.data;
+  try {
+    const res = await fetch(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,countryCode,regionName,city,isp,as,timezone,lat,lon`);
+    const json = await res.json();
+    if (json.status === 'success') {
+      const data = {
+        country: json.countryCode || '',
+        countryName: json.country || '',
+        city: json.city || '',
+        region: json.regionName || '',
+        isp: json.isp || '',
+        asn: json.as || '',
+        timezone: json.timezone || '',
+        lat: json.lat || 0,
+        lon: json.lon || 0,
+      };
+      geoCache.set(ip, { ts: Date.now(), data });
+      return data;
+    }
+  } catch (err) {
+    // Silently fail - geo is best-effort
+  }
+  const fallback = { country: '', city: '', region: '', isp: '', asn: '', timezone: '', lat: 0, lon: 0 };
+  geoCache.set(ip, { ts: Date.now(), data: fallback });
+  return fallback;
 }
 
 export function adClick(query) {
@@ -131,6 +199,25 @@ export function computeCost(source, campaign, costRaw) {
 /**
  * Express handler for GET /click/:campaignKey. Redirects first, persists after.
  */
+// ---- Fraud detection: duplicate click tracking ----
+const recentClicks = new Map();
+const CLICK_DEDUP_WINDOW_MS = 30000;
+
+function isDuplicateClick(ip, campaignId) {
+  const key = ip + ':' + campaignId;
+  const last = recentClicks.get(key);
+  const now = Date.now();
+  if (last && now - last < CLICK_DEDUP_WINDOW_MS) return true;
+  recentClicks.set(key, now);
+  if (recentClicks.size > 10000) {
+    const cutoff = now - CLICK_DEDUP_WINDOW_MS * 2;
+    for (const [k, v] of recentClicks) {
+      if (v < cutoff) recentClicks.delete(k);
+    }
+  }
+  return false;
+}
+
 export async function handleClick(req, res) {
   res.set('Cache-Control', 'no-store');
   const bundle = await getBundleByKey(req.params.campaignKey);
@@ -151,6 +238,14 @@ export async function handleClick(req, res) {
   const mapped = readMappedParams(req.query, source);
   const now = Date.now();
   const botInfo = detectBot(req);
+  const duplicateClick = isDuplicateClick(req.ip || "", campaign.id);
+  const uaInfo = parseUA(str(req.get('user-agent'), 512));
+  const refInfo = parseReferrer(req.get('referer'));
+  const utm = extractUTM(req.query);
+
+  // Geo-lookup from IP (async, best-effort)
+  const geo = await geoLookup(req.ip || '');
+
   const click = {
     id: ulid(now),
     day: dayUTC(now),
@@ -167,13 +262,21 @@ export async function handleClick(req, res) {
     ...qaTag(req.query),
     ip: req.ip || '',
     ua: str(req.get('user-agent'), 512),
-    ...parseUA(str(req.get('user-agent'), 512)),
+    ...uaInfo,
     referer: str(req.get('referer'), 1024),
-    country: str(req.get('cloudfront-viewer-country') || req.get('x-country'), 2).toUpperCase(),
+    ...refInfo,
+    ...utm,
+    country: geo.country || str(req.get('cloudfront-viewer-country') || req.get('x-country'), 2).toUpperCase(),
+    countryName: geo.countryName || '',
+    city: geo.city || '',
+    region: geo.region || '',
+    isp: geo.isp || '',
+    timezone: geo.timezone || '',
     bot: botInfo.isBot,
     botConfidence: botInfo.confidence,
     botType: botInfo.botType,
     botReasons: botInfo.reasons.join(','),
+    duplicateClick,
     converted: false,
     convertedAt: null,
     revenue: 0,
@@ -193,7 +296,8 @@ export async function handleClick(req, res) {
 
   const { id, ...data } = click;
   getBus().publish({ type: 'click', id, clickId: id, data });
-  if (config.logClicks) logger.info({ msg: 'click', clickid: id, campaign: campaign.key, offer: offer.id, lander: lander?.id || '', ext: click.externalId, ip: click.ip, bot: click.bot, botType: click.botType });
+  emitClick(click);
+  if (config.logClicks) logger.info({ msg: 'click', clickid: id, campaign: campaign.key, offer: offer.id, lander: lander?.id || '', ext: click.externalId, ip: click.ip, bot: click.bot, botType: click.botType, country: click.country, device: click.device, os: click.os });
   fireForEvent('click', { click, campaign, offer, source, conversion: null }).catch((err) =>
     logger.error({ msg: 'click trigger failed', err: String(err) }),
   );

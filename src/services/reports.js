@@ -8,9 +8,15 @@ export const GROUPS = [
   ['sources', 'Traffic sources', 'sourceId'],
   ['landers', 'Landing pages', 'landerId'],
   ['country', 'Country', 'country'],
+  ['city', 'City', 'city'],
   ['device', 'Device', 'device'],
   ['os', 'OS', 'os'],
+  ['browser', 'Browser', 'browser'],
+  ['referrerDomain', 'Referrer', 'referrerDomain'],
   ['adClickType', 'Ad click type', 'adClickType'],
+  ['utm_source', 'UTM Source', 'utm_source'],
+  ['utm_medium', 'UTM Medium', 'utm_medium'],
+  ['utm_campaign', 'UTM Campaign', 'utm_campaign'],
 ];
 
 function emptyRow(key) {
@@ -78,4 +84,41 @@ export async function aggregate({ from, to, groupBy = 'campaignId', filter = {} 
   }
   const list = [...rows.values()].map(finish).sort((a, b) => b.clicks - a.clicks);
   return { rows: list, total: finish(total) };
+}
+
+/**
+ * Funnel data: clicks → brand clicks → conversions for a given filter set.
+ */
+export async function funnel({ from, to, filter = {} }) {
+  const db = getDb();
+  let cq = db.collection('clicks').where('createdAt', '>=', from).where('createdAt', '<', to);
+  for (const [k, v] of Object.entries(filter)) {
+    if (v) cq = cq.where(k, '==', v);
+  }
+  const clicks = toList(await cq.get());
+  const totalClicks = clicks.length;
+  const botClicks = clicks.filter((c) => c.bot).length;
+  const uniqueIPs = new Set(clicks.map((c) => c.ip).filter(Boolean)).size;
+
+  let vq = db.collection('conversions').where('clickCreatedAt', '>=', from).where('clickCreatedAt', '<', to);
+  for (const [k, v] of Object.entries(filter)) {
+    if (v) vq = vq.where(k, '==', v);
+  }
+  const conversions = toList(await vq.get());
+  const brandClicks = conversions.filter((c) => c.status === BRANDCLICK_STATUS).length;
+  const sales = conversions.filter((c) => !REJECTED_STATUSES.has(c.status) && c.status !== BRANDCLICK_STATUS).length;
+  const revenue = conversions.filter((c) => !REJECTED_STATUSES.has(c.status) && c.status !== BRANDCLICK_STATUS).reduce((s, c) => s + (Number(c.payout) || 0), 0);
+
+  return {
+    totalClicks,
+    botClicks,
+    humanClicks: totalClicks - botClicks,
+    uniqueIPs,
+    brandClicks,
+    sales,
+    revenue,
+    clickToBrand: totalClicks ? brandClicks / totalClicks : 0,
+    clickToSale: totalClicks ? sales / totalClicks : 0,
+    brandToSale: brandClicks ? sales / brandClicks : 0,
+  };
 }
