@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'adlex-web-'));
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'adtrak-web-'));
 process.env.LOG_CLICKS = '0';
 process.env.BUS_DRIVER = 'direct';
 process.env.BUS_FLUSH_MS = '20';

@@ -93,7 +93,7 @@ export function createApp() {
   const sessionStore = new DbSessionStore({ ttlMs: SESSION_TTL_MS });
   app.use(
     session({
-      name: 'adlex.sid',
+      name: 'adtrak.sid',
       secret: config.sessionSecret,
       store: sessionStore,
       resave: false,

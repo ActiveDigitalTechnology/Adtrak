@@ -139,7 +139,7 @@ Recent security improvements:
 - `RedisRateLimiter` added for horizontal scaling (enabled via `REDIS_URL`)
 - Admin password minimum 12 characters enforced in production
 - `COOKIE_SECURE` defaults to `true` in production
-- Kafka client/topic/group IDs renamed from `adlex` to `adtrak`
+- Kafka client/topic/group IDs renamed from `Adtrak` to `adtrak`
 
 The main blockers for production are:
 1. **Switch to Firestore** (JSON driver is not HA) — `createFirestoreStore()` is a stub
