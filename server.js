@@ -8,7 +8,7 @@ const { config, assertProductionConfig } = await import('./src/config.js');
 assertProductionConfig();
 
 const { logger } = await import('./src/lib/logger.js');
-const { getDb } = await import('./src/db/index.js');
+const { initDb } = await import('./src/db/index.js');
 const { seedAdmin } = await import('./src/services/seed.js');
 const { createApp } = await import('./src/app.js');
 const { getBus, closeBus } = await import('./src/bus/index.js');
@@ -16,7 +16,7 @@ const { applyEvents } = await import('./src/services/ingest.js');
 const { startPendingLoop, stopPendingLoop } = await import('./src/services/conversions.js');
 const { markInterrupted } = await import('./src/services/qa.js');
 
-const db = getDb();
+const db = await initDb();
 await seedAdmin();
 await markInterrupted();
 const app = createApp();
