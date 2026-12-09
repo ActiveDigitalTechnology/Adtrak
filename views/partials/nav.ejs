@@ -25,7 +25,7 @@
       <button type="button" class="tab-btn js-dropdown-btn<%= dropActive ? ' active' : '' %>" aria-haspopup="true" aria-expanded="false"><%= item.label %> <span class="chev">▾</span></button>
       <div class="dropdown-menu" role="menu">
         <% for (const c of kids) { %>
-          <a role="menuitem" href="<%= c.href %>" class="<%= isActive(c.href) ? 'active' : '' %>"><%= menuIcon(c.href) %><%= c.label %></a>
+          <a role="menuitem" href="<%= c.href %>" class="<%= isActive(c.href) ? 'active' : '' %>"><%- menuIcon(c.href) %><%= c.label %></a>
         <% } %>
       </div>
     </div>
@@ -41,17 +41,17 @@
         <div style="margin-top:5px"><span class="badge"><%= user.role %></span></div>
       </div>
       <div class="dropdown-divider"></div>
-      <a role="menuitem" href="/profile" class="<%= isActive('/profile') ? 'active' : '' %>"><%= menuIcon('/profile') %>Profile</a>
-      <a role="menuitem" href="/sites" class="<%= currentPath === '/sites' ? 'active' : '' %>"><%= menuIcon('/sites') %>Sites</a>
-      <a role="menuitem" href="/settings" class="<%= isActive('/settings') ? 'active' : '' %>"><%= menuIcon('/settings') %>Settings</a>
+      <a role="menuitem" href="/profile" class="<%= isActive('/profile') ? 'active' : '' %>"><%- menuIcon('/profile') %>Profile</a>
+      <a role="menuitem" href="/sites" class="<%= currentPath === '/sites' ? 'active' : '' %>"><%- menuIcon('/sites') %>Sites</a>
+      <a role="menuitem" href="/settings" class="<%= isActive('/settings') ? 'active' : '' %>"><%- menuIcon('/settings') %>Settings</a>
       <% if (user.role === 'admin') { %>
       <div class="dropdown-divider"></div>
-      <a role="menuitem" href="/users" class="<%= currentPath === '/users' ? 'active' : '' %>"><%= menuIcon('/users') %>Users</a>
+      <a role="menuitem" href="/users" class="<%= currentPath === '/users' ? 'active' : '' %>"><%- menuIcon('/users') %>Users</a>
       <% } %>
       <div class="dropdown-divider"></div>
       <form method="post" action="/logout" class="inline">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <button type="submit" class="menu-item"><%= menuIcon('/exports').replace('exports','logout') %>Log out</button>
+        <button type="submit" class="menu-item"><%- menuIcon('/exports').replace('exports','logout') %>Log out</button>
       </form>
     </div>
   </div>
