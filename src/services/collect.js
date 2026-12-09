@@ -150,6 +150,7 @@ export async function handleSession(req, res) {
     botConfidence: botInfo.confidence,
     botType: botInfo.botType,
     botReasons: botInfo.reasons.join(','),
+    type: 'view',
     converted: false,
     convertedAt: null,
     revenue: 0,

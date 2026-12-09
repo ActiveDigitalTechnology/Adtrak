@@ -51,7 +51,7 @@ accountRouter.get('/settings', async (req, res) => {
 
 accountRouter.post('/settings', async (req, res) => {
   try {
-    await users.updatePreferences(req.user.id, { defaultPage: req.body.defaultPage, appName: req.body.appName, theme: req.body.theme });
+    await users.updatePreferences(req.user.id, { defaultPage: req.body.defaultPage, appName: req.body.appName, theme: req.body.theme, customDimensions: req.body.customDimensions });
     flash(req, 'success', 'Settings saved');
   } catch (err) {
     if (!(err instanceof HttpError)) throw err;
