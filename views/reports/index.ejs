@@ -3,11 +3,67 @@
   <h1>Reports</h1>
   <div class="presets">
     <% for (const [key, label] of groups) { %>
-      <a class="chip <%= group === key ? 'active' : '' %>" href="<%= qs('/reports', { group: key, preset: range.preset === 'custom' ? '' : range.preset, from: range.preset === 'custom' ? range.fromDay : '', to: range.preset === 'custom' ? range.toDay : '' }) %>"><%= label %></a>
+      <a class="chip <%= group === key ? 'active' : '' %>" href="<%= qs('/reports', { group: key, preset: range.preset === 'custom' ? '' : range.preset, from: range.preset === 'custom' ? range.fromDay : '', to: range.preset === 'custom' ? range.toDay : '', campaignId: filter.campaignId || '', sourceId: filter.sourceId || '', offerId: filter.offerId || '', landerId: filter.landerId || '', country: filter.country || '', device: filter.device || '', os: filter.os || '' }) %>"><%= label %></a>
     <% } %>
   </div>
 </div>
-<%- include('../partials/daterange', { range, presets, extra: { group } }) %>
+<%- include('../partials/daterange', { range, presets, extra: { group, campaignId: filter.campaignId, sourceId: filter.sourceId, offerId: filter.offerId, landerId: filter.landerId, country: filter.country, device: filter.device, os: filter.os } }) %>
+
+<!-- Advanced Filters -->
+<div class="card" style="margin-bottom:16px">
+  <form method="get" action="/reports" class="form" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end">
+    <input type="hidden" name="group" value="<%= group %>">
+    <input type="hidden" name="preset" value="<%= range.preset === 'custom' ? '' : range.preset %>">
+    <input type="hidden" name="from" value="<%= range.preset === 'custom' ? range.fromDay : '' %>">
+    <input type="hidden" name="to" value="<%= range.preset === 'custom' ? range.toDay : '' %>">
+    <label style="min-width:160px">Campaign
+      <select name="campaignId">
+        <option value="">All campaigns</option>
+        <% for (const c of campaignList) { %><option value="<%= c.id %>" <%= filter.campaignId === c.id ? 'selected' : '' %>><%= c.name %></option><% } %>
+      </select>
+    </label>
+    <label style="min-width:160px">Traffic source
+      <select name="sourceId">
+        <option value="">All sources</option>
+        <% for (const s of sourceList) { %><option value="<%= s.id %>" <%= filter.sourceId === s.id ? 'selected' : '' %>><%= s.name %></option><% } %>
+      </select>
+    </label>
+    <label style="min-width:160px">Offer
+      <select name="offerId">
+        <option value="">All offers</option>
+        <% for (const o of offerList) { %><option value="<%= o.id %>" <%= filter.offerId === o.id ? 'selected' : '' %>><%= o.name %></option><% } %>
+      </select>
+    </label>
+    <label style="min-width:160px">Landing page
+      <select name="landerId">
+        <option value="">All landers</option>
+        <% for (const l of landerList) { %><option value="<%= l.id %>" <%= filter.landerId === l.id ? 'selected' : '' %>><%= l.name %></option><% } %>
+      </select>
+    </label>
+    <label style="min-width:120px">Country
+      <input type="text" name="country" value="<%= filter.country || '' %>" placeholder="e.g. US" maxlength="2" style="text-transform:uppercase">
+    </label>
+    <label style="min-width:120px">Device
+      <select name="device">
+        <option value="">All devices</option>
+        <option value="desktop" <%= filter.device === 'desktop' ? 'selected' : '' %>>Desktop</option>
+        <option value="mobile" <%= filter.device === 'mobile' ? 'selected' : '' %>>Mobile</option>
+        <option value="tablet" <%= filter.device === 'tablet' ? 'selected' : '' %>>Tablet</option>
+      </select>
+    </label>
+    <label style="min-width:120px">OS
+      <select name="os">
+        <option value="">All OS</option>
+        <% for (const o of ['Windows','macOS','iOS','Android','Linux','ChromeOS','other']) { %><option value="<%= o %>" <%= filter.os === o ? 'selected' : '' %>><%= o %></option><% } %>
+      </select>
+    </label>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" type="submit">Apply filters</button>
+      <a class="btn" href="/reports?group=<%= group %>">Clear</a>
+    </div>
+  </form>
+</div>
+
 <div class="stat-row">
   <div class="stat"><div class="lbl">Clicks</div><div class="val"><%= num(total.clicks) %></div></div>
   <div class="stat"><div class="lbl">Brand clicks</div><div class="val"><%= num(total.brandClicks) %></div></div>
@@ -25,7 +81,7 @@
   <% if (rows.length === 0) { %><tr><td colspan="12" class="muted">No traffic in this range.</td></tr><% } %>
   <% for (const r of rows) { const e = names.get(r.key); %>
     <tr>
-      <td><% if (e) { %><a href="<%= entityBase + r.key %>"><%= e.name %></a><% } else { %><span class="muted">(deleted <%= r.key || 'none' %>)</span><% } %></td>
+      <td><% if (e) { %><a href="<%= entityBase + r.key %>"><%= e.name %></a><% } else { %><span class="muted"><%= r.key || '(none)' %></span><% } %></td>
       <td class="num"><%= num(r.clicks) %></td>
       <td class="num"><%= num(r.uniques) %></td>
       <td class="num"><%= num(r.brandClicks) %></td>
@@ -34,13 +90,13 @@
       <td class="num"><%= money(r.revenue) %></td>
       <td class="num"><%= money(r.cost) %></td>
       <td class="num <%= r.profit >= 0 ? 'pos' : 'neg' %>"><%= money(r.profit) %></td>
-      <td class="num"><%= pct(r.roi) %></td>
+      <td class="num <%= r.roi >= 0 ? 'pos' : 'neg' %>"><%= pct(r.roi) %></td>
       <td class="num"><%= money(r.epc, 3) %></td>
       <td class="num"><%= money(r.cpc, 4) %></td>
     </tr>
   <% } %>
   <% if (rows.length > 1) { %>
-    <tr class="total"><td>Total</td><td class="num"><%= num(total.clicks) %></td><td class="num"><%= num(total.uniques) %></td><td class="num"><%= num(total.brandClicks) %></td><td class="num"><%= num(total.conversions) %></td><td class="num"><%= pct(total.cr) %></td><td class="num"><%= money(total.revenue) %></td><td class="num"><%= money(total.cost) %></td><td class="num"><%= money(total.profit) %></td><td class="num"><%= pct(total.roi) %></td><td class="num"><%= money(total.epc, 3) %></td><td class="num"><%= money(total.cpc, 4) %></td></tr>
+    <tr class="total"><td>Total</td><td class="num"><%= num(total.clicks) %></td><td class="num"><%= num(total.uniques) %></td><td class="num"><%= num(total.brandClicks) %></td><td class="num"><%= num(total.conversions) %></td><td class="num"><%= pct(total.cr) %></td><td class="num"><%= money(total.revenue) %></td><td class="num"><%= money(total.cost) %></td><td class="num"><%= money(total.profit) %></td><td class="num <%= total.roi >= 0 ? 'pos' : 'neg' %>"><%= pct(total.roi) %></td><td class="num"><%= money(total.epc, 3) %></td><td class="num"><%= money(total.cpc, 4) %></td></tr>
   <% } %>
   </tbody>
 </table>

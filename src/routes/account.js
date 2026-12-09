@@ -46,12 +46,12 @@ accountRouter.post('/profile/password', async (req, res) => {
 });
 
 accountRouter.get('/settings', async (req, res) => {
-  res.render('account/settings', { title: 'Settings', pages: users.DEFAULT_PAGES });
+  res.render('account/settings', { title: 'Settings', pages: users.DEFAULT_PAGES, themes: users.THEMES });
 });
 
 accountRouter.post('/settings', async (req, res) => {
   try {
-    await users.updatePreferences(req.user.id, { defaultPage: req.body.defaultPage, appName: req.body.appName });
+    await users.updatePreferences(req.user.id, { defaultPage: req.body.defaultPage, appName: req.body.appName, theme: req.body.theme });
     flash(req, 'success', 'Settings saved');
   } catch (err) {
     if (!(err instanceof HttpError)) throw err;

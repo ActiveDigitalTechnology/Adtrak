@@ -9,6 +9,12 @@
         <input type="text" name="appName" value="<%= user.appName || '' %>" maxlength="60" placeholder="Leave blank for default" autocomplete="off">
         <span class="hint">Shown in the top bar and browser title. Visible only to you.</span>
       </label>
+      <label>Theme
+        <select name="theme">
+          <% for (const t of themes) { %><option value="<%= t.id %>" <%= (user.theme || 'default') === t.id ? 'selected' : '' %>><%= t.label %></option><% } %>
+        </select>
+        <span class="hint">Changes apply immediately.</span>
+      </label>
       <label>Default landing page
         <select name="defaultPage">
           <% for (const p of pages) { %><option value="<%= p.href %>" <%= (user.defaultPage || '/reports') === p.href ? 'selected' : '' %>><%= p.label %></option><% } %>
