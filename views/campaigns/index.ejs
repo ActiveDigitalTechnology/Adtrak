@@ -1,5 +1,5 @@
 <%- include('../partials/head', { title }) %>
-<div class="page-head"><h1>Campaigns</h1><% if (user.role === 'admin') { %><a class="btn btn-primary" href="/campaigns/new">New campaign</a><% } %></div>
+<div class="page-head"><h1>Campaigns</h1><% if (user.role === 'admin') { %><a class="btn btn-primary" href="/campaigns/new">+ New campaign</a><% } %></div>
 <div class="table-wrap">
 <table class="table">
   <thead><tr><th>Name</th><th>Key</th><th>Source</th><th>Status</th><th class="num">Offers</th><th class="num">Clicks today</th><th class="num">Conv. today</th><th class="num">Revenue today</th><th></th></tr></thead>
