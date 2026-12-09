@@ -15,6 +15,7 @@
 %>
 <header class="topbar">
   <a class="brand" href="/reports"><span class="brand-mark">A</span><%= appName %></a>
+  <button class="mobile-menu-btn" onclick="document.querySelector('.mobile-nav').classList.toggle('open')" aria-label="Menu">☰</button>
   <nav class="tabs">
     <% for (const item of nav) { if (item.children || (item.role && user.role !== item.role)) continue; %>
       <a href="<%= item.href %>" class="<%= isActive(item.href) ? 'active' : '' %>"><%= item.label %></a>

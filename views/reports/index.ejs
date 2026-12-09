@@ -1,4 +1,15 @@
 <%- include('../partials/head', { title }) %>
+<% if (!hasCampaigns) { %>
+<div class="onboarding">
+  <h3>🚀 Getting Started</h3>
+  <p>Follow these steps to start tracking your traffic:</p>
+  <div class="onboarding-step"><div class="step-check">1</div><div><strong>Create a Traffic Source</strong> — Define where your traffic comes from <a href="/sources/new">Create Source</a></div></div>
+  <div class="onboarding-step"><div class="step-check">2</div><div><strong>Create an Offer</strong> — Add your affiliate offer with payout <a href="/offers/new">Create Offer</a></div></div>
+  <div class="onboarding-step"><div class="step-check">3</div><div><strong>Create a Campaign</strong> — Link source + offer + landing pages <a href="/campaigns/new">Create Campaign</a></div></div>
+  <div class="onboarding-step"><div class="step-check">4</div><div><strong>Get Campaign Link</strong> — Copy your tracking URL from the campaign page</div></div>
+  <div class="onboarding-step"><div class="step-check">5</div><div><strong>Send Test Traffic</strong> — Visit your campaign link and verify clicks appear here</div></div>
+</div>
+<% } %>
 <div class="page-head">
   <h1>Reports</h1>
   <div class="presets">
@@ -6,6 +17,29 @@
       <a class="chip <%= group === key ? 'active' : '' %>" href="<%= qs('/reports', { group: key, preset: range.preset === 'custom' ? '' : range.preset, from: range.preset === 'custom' ? range.fromDay : '', to: range.preset === 'custom' ? range.toDay : '', campaignId: filter.campaignId || '', sourceId: filter.sourceId || '', offerId: filter.offerId || '', landerId: filter.landerId || '', country: filter.country || '', device: filter.device || '', os: filter.os || '' }) %>"><%= label %></a>
     <% } %>
   </div>
+
+<div class="card" style="margin-bottom:16px">
+  <h2>Traffic Over Time</h2>
+  <canvas id="trafficChart" height="80"></canvas>
+</div>
+<script>
+(function(){
+  const ctx = document.getElementById('trafficChart');
+  if (!ctx || typeof Chart === 'undefined') return;
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: [<%= rows.map(r=>JSON.stringify(r.key)).join(',') %>],
+      datasets: [
+        { label: 'Clicks', data: [<%= rows.map(r=>r.clicks).join(',') %>], borderColor: '#0d6efd', tension: .3 },
+        { label: 'Views', data: [<%= rows.map(r=>r.views).join(',') %>], borderColor: '#198754', tension: .3 },
+        { label: 'Conversions', data: [<%= rows.map(r=>r.conversions).join(',') %>], borderColor: '#ffc107', tension: .3 }
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+  });
+})();
+</script>
 </div>
 <%- include('../partials/daterange', { range, presets, extra: { group, campaignId: filter.campaignId, sourceId: filter.sourceId, offerId: filter.offerId, landerId: filter.landerId, country: filter.country, device: filter.device, os: filter.os } }) %>
 
@@ -65,20 +99,20 @@
 </div>
 
 <div class="stat-row">
-  <div class="stat"><div class="lbl">Clicks</div><div class="val"><%= num(total.clicks) %></div></div>
-  <div class="stat"><div class="lbl">Views</div><div class="val"><%= num(total.views) %></div></div>
-  <div class="stat"><div class="lbl">Conversions</div><div class="val"><%= num(total.conversions) %></div></div>
-  <div class="stat"><div class="lbl">CR</div><div class="val"><%= pct(total.cr) %></div></div>
-  <div class="stat"><div class="lbl">Revenue</div><div class="val"><%= money(total.revenue) %></div></div>
-  <div class="stat"><div class="lbl">Cost</div><div class="val"><%= money(total.cost) %></div></div>
-  <div class="stat"><div class="lbl">Profit</div><div class="val <%= total.profit >= 0 ? 'pos' : 'neg' %>"><%= money(total.profit) %></div></div>
-  <div class="stat"><div class="lbl">ROI</div><div class="val <%= total.roi >= 0 ? 'pos' : 'neg' %>"><%= pct(total.roi) %></div></div>
+  <div class="stat"><div class="lbl">Clicks <span class="tooltip">?<span class="tooltiptext">Total number of clicks/redirects</span></span></div><div class="val"><%= num(total.clicks) %></div></div>
+  <div class="stat"><div class="lbl">Views <span class="tooltip">?<span class="tooltiptext">Landing page loads (/se/ hits)</span></span></div><div class="val"><%= num(total.views) %></div></div>
+  <div class="stat"><div class="lbl">Conversions <span class="tooltip">?<span class="tooltiptext">Sales and leads recorded via postback</span></span></div><div class="val"><%= num(total.conversions) %></div></div>
+  <div class="stat"><div class="lbl">CR <span class="tooltip">?<span class="tooltiptext">Conversion Rate = Conversions / Clicks</span></span></div><div class="val"><%= pct(total.cr) %></div></div>
+  <div class="stat"><div class="lbl">Revenue <span class="tooltip">?<span class="tooltiptext">Total payout from conversions</span></span></div><div class="val"><%= money(total.revenue) %></div></div>
+  <div class="stat"><div class="lbl">Cost <span class="tooltip">?<span class="tooltiptext">Total click cost (CPC x clicks)</span></span></div><div class="val"><%= money(total.cost) %></div></div>
+  <div class="stat"><div class="lbl">Profit <span class="tooltip">?<span class="tooltiptext">Revenue - Cost</span></span></div><div class="val <%= total.profit >= 0 ? 'pos' : 'neg' %>"><%= money(total.profit) %></div></div>
+  <div class="stat"><div class="lbl">ROI <span class="tooltip">?<span class="tooltiptext">Return on Investment = Profit / Cost</span></span></div><div class="val <%= total.roi >= 0 ? 'pos' : 'neg' %>"><%= pct(total.roi) %></div></div>
 </div>
 <div class="table-wrap">
 <table class="table">
   <thead><tr><th>Name</th><th class="num">Clicks</th><th class="num">Uniques</th><th class="num">Views</th><th class="num">Conv.</th><th class="num">CR</th><th class="num">Revenue</th><th class="num">Cost</th><th class="num">Profit</th><th class="num">ROI</th><th class="num">EPC</th><th class="num">CPC</th></tr></thead>
   <tbody>
-  <% if (rows.length === 0) { %><tr><td colspan="12" class="muted">No traffic in this range.</td></tr><% } %>
+  <% if (rows.length === 0) { %><tr><td colspan="12"><div class="empty-state"><h3>No traffic yet</h3><p>Create a campaign and send traffic to see data here.</p><a class="btn btn-primary" href="/campaigns/new">Create Campaign</a></div></td></tr><% } %>
   <% for (const r of rows) { const e = names.get(r.key); %>
     <tr>
       <td><% if (e) { %><a href="<%= entityBase + r.key %>"><%= e.name %></a><% } else { %><span class="muted"><%= r.key || '(none)' %></span><% } %></td>

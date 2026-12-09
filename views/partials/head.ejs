@@ -9,8 +9,28 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body data-theme="<%= user?.theme || 'default' %>">
 <% if (user) { %><%- include('nav') %><% } %>
+<% if (user) { %>
+<div class="mobile-nav" id="mobileNav">
+  <% for (const item of nav) { if (item.children) { %>
+    <% for (const c of item.children) { if (c.role && user.role !== c.role) continue; %>
+      <a href="<%= c.href %>"><%- (typeof menuIcons !== 'undefined' ? '' : '') %><%= c.label %></a>
+    <% } %>
+  <% } else { if (item.role && user.role !== item.role) continue; %>
+    <a href="<%= item.href %>"><%= item.label %></a>
+  <% } } %>
+  <a href="/profile">Profile</a>
+  <a href="/sites">Sites</a>
+  <a href="/settings">Settings</a>
+  <% if (user.role === 'admin') { %><a href="/users">Users</a><% } %>
+  <a href="/realtime">Real-Time</a>
+  <a href="/funnel">Funnel</a>
+</div>
+<script>document.querySelector('.mobile-menu-btn')?.addEventListener('click',()=>document.getElementById('mobileNav').classList.toggle('open'));</script>
+<% } %>
+<div class="toast-container" id="toastContainer"></div>
 <main class="container">
 <%- include('flash') %>

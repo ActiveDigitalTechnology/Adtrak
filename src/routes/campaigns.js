@@ -99,6 +99,29 @@ campaignsRouter.post('/:id/delete', async (req, res) => {
   res.redirect('/campaigns');
 });
 
+
+campaignsRouter.post('/:id/clone', async (req, res) => {
+  const existing = await campaigns.getById(req.params.id);
+  if (!existing) return res.status(404).send('Not found');
+  const body = {
+    name: existing.name + ' (copy)',
+    sourceId: existing.sourceId,
+    status: existing.status,
+    costModel: existing.costModel,
+    costPerClick: existing.costPerClick,
+    costPerMille: existing.costPerMille,
+    fallbackUrl: existing.fallbackUrl,
+    requireToken: !!existing.postbackToken,
+    allowLp: existing.allowLp,
+    offerId: (existing.offers || []).map(o => o.offerId),
+    weight: (existing.offers || []).map(o => o.weight),
+    landerId: (existing.landers || []).map(l => l.landerId),
+    landerWeight: (existing.landers || []).map(l => l.weight),
+  };
+  const item = await campaigns.create(body);
+  flash(req, 'success', 'Campaign cloned');
+  res.redirect('/campaigns/' + item.id);
+});
 campaignsRouter.post('/:id/regenerate-token', async (req, res) => {
   await campaigns.regenerateToken(req.params.id);
   flash(req, 'success', 'Postback token regenerated');

@@ -25,6 +25,7 @@ export const DEFAULT_PAGE_HREFS = DEFAULT_PAGES.map((p) => p.href);
 /** Available UI themes. */
 export const THEMES = [
   { id: 'default', label: 'Default (Dark Gold)' },
+  { id: 'light', label: 'Light' },
   { id: 'neon', label: 'Neon Cyberpunk' },
   { id: 'futuristic', label: 'Futuristic Glass' },
 ];

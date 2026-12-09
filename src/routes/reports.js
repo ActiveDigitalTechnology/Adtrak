@@ -35,6 +35,7 @@ reportsRouter.get('/', async (req, res) => {
 
   // Load filter options
   const campaignList = await campaigns.list();
+  const hasCampaigns = campaignList.length > 0;
   const sourceList = await sources.list();
   const offerList = await offers.list();
   const landerList = await landers.list();
@@ -54,5 +55,6 @@ reportsRouter.get('/', async (req, res) => {
     sourceList,
     offerList,
     landerList,
+    hasCampaigns,
   });
 });
