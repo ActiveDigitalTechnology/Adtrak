@@ -29,6 +29,7 @@ import { accountRouter } from './routes/account.js';
 import { networksRouter } from './routes/networks.js';
 import { campaignLinksRouter } from './routes/campaignLinks.js';
 import { funnelRouter } from './routes/funnel.js';
+import { realtimeRouter } from './routes/realtime.js';
 import { streamRouter } from './routes/stream.js';
 import { apiRouter } from './routes/api.js';
 import * as users from './services/users.js';
@@ -45,6 +46,7 @@ export const NAV = [
   { href: '/triggers', label: 'Postback' },
   { href: '/integration', label: 'Integration' },
   { href: '/qa', label: 'QA', role: 'admin' },
+  { href: '/realtime', label: 'Real-Time' },
   {
     label: 'Reports',
     children: [
@@ -122,6 +124,7 @@ export function createApp() {
   app.use('/campaigns', campaignsRouter);
   app.use('/campaign-links', campaignLinksRouter);
 app.use('/funnel', funnelRouter);
+app.use('/realtime', realtimeRouter);
 app.use('/api', streamRouter);
 app.use('/api/v1', apiRouter);
   app.use('/landers', landersRouter);

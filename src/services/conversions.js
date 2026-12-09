@@ -7,6 +7,7 @@ import { config } from '../config.js';
 import { fireForEvent } from './postbacks.js';
 import { pageNewestFirst } from './clicks.js';
 import { tValues } from '../lib/tparams.js';
+import { conversionFingerprint } from '../lib/fingerprint.js';
 import { emitConversion } from '../lib/realtime.js';
 
 export const REJECTED_STATUSES = new Set(['rejected', 'refund', 'chargeback', 'cancelled', 'canceled']);
@@ -42,6 +43,7 @@ export async function recordConversion(params, { ip = '', queue = true, trusted 
     return { code: 404, text: 'ERR unknown clickid' };
   }
   const click = { id: clickId, ...clickSnap.data() };
+  const txid = str(params.txid, 128);
 
   const campaign = click.campaignId ? toObj(await db.collection('campaigns').doc(click.campaignId).get()) : null;
   const source = click.sourceId ? toObj(await db.collection('sources').doc(click.sourceId).get()) : null;
@@ -51,11 +53,20 @@ export async function recordConversion(params, { ip = '', queue = true, trusted 
     return { code: 403, text: 'ERR bad token' };
   }
   const offer = click.offerId ? toObj(await db.collection('offers').doc(click.offerId).get()) : null;
+  const status = (str(params.status, 32) || 'lead').toLowerCase();
+
+
+  // Fingerprint-based dedup: catch duplicate conversions without txid (after auth, non-brand only)
+  const fp = conversionFingerprint({ ...click, status, brand: str(params.brand, 64) });
+  if (!txid && status !== 'brandclick') {
+    const existingFp = await db.collection('conversions').where('fingerprint', '==', fp).limit(1).get();
+    if (!existingFp.empty && existingFp.docs[0].data().clickId !== clickId) {
+      return { code: 200, text: 'DUPLICATE (fingerprint)' };
+    }
+  }
 
   const payoutRaw = parseFloat(str(params.payout, 32));
   const payout = Number.isFinite(payoutRaw) && payoutRaw >= 0 ? payoutRaw : Number((offer && offer.payout) || 0);
-  const status = (str(params.status, 32) || 'lead').toLowerCase();
-  const txid = str(params.txid, 128);
   const now = Date.now();
   const id = conversionId(clickId, txid);
   const ref = db.collection('conversions').doc(id);
@@ -91,6 +102,7 @@ export async function recordConversion(params, { ip = '', queue = true, trusted 
       linkType: str(params.link_type, 32),
       eventName: str(params.event_name, 100),
       ip,
+      fingerprint: fp,
       updatedAt: now,
     };
     try {

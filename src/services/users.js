@@ -123,7 +123,7 @@ export async function resetPassword(id, password) {
   await col().doc(id).update({ passwordHash: await bcrypt.hash(password, 10), updatedAt: Date.now() });
 }
 
-export async function updatePreferences(id, { defaultPage, appName, theme }) {
+export async function updatePreferences(id, { defaultPage, appName, theme, customDimensions }) {
   const existing = await getById(id);
   if (!existing) throw new HttpError(404, 'User not found');
   if (!DEFAULT_PAGE_HREFS.includes(defaultPage)) throw new HttpError(400, 'Invalid landing page');
@@ -135,6 +135,9 @@ export async function updatePreferences(id, { defaultPage, appName, theme }) {
   if (theme !== undefined) {
     if (!THEME_IDS.includes(theme)) throw new HttpError(400, 'Invalid theme');
     updates.theme = theme;
+  }
+  if (customDimensions !== undefined) {
+    updates.customDimensions = customDimensions;
   }
   await col().doc(id).update(updates);
   return getById(id);
