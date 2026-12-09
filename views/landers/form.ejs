@@ -11,6 +11,12 @@
     </div>
     <label>URL <input type="url" name="url" value="<%= item.url || '' %>" placeholder="https://example.com/landing" required style="width:100%">
       <span class="hint">The landing page URL. Tracking parameters (clickid, t1...t20, etc.) will be appended when visitors arrive from a campaign.</span></label>
+    <label>Mode
+      <select name="mode">
+        <option value="direct" <%= (item.mode || 'direct') === 'direct' ? 'selected' : '' %>>Direct (show landing page)</option>
+        <option value="redirect" <%= item.mode === 'redirect' ? 'selected' : '' %>>Redirect (skip to offer)</option>
+      </select>
+      <span class="hint">Direct shows the landing page with tracking params; Redirect sends the visitor straight to the offer URL.</span></label>
     <label>Tags <input type="text" name="tags" value="<%= (item.tags || []).join(', ') %>" placeholder="e.g. weightloss, fitness, cpa, sweepstakes" style="width:100%">
       <span class="hint">Comma-separated tags for filtering and organization (max 20).</span></label>
   </div>

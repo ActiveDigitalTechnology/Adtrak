@@ -1,16 +1,21 @@
 import { Router } from 'express';
 import * as landers from '../services/landers.js';
 import { flash, HttpError } from '../lib/http.js';
+import { parseRange } from '../lib/time.js';
+import * as reports from '../services/reports.js';
 
 export const landersRouter = Router();
 
 landersRouter.get('/', async (req, res) => {
   const rows = await landers.list();
-  res.render('landers/index', { title: 'Landing Pages', rows });
+  const today = parseRange({ preset: 'today' });
+  const { rows: statRows } = await reports.aggregate({ from: today.from, to: today.to, groupBy: 'landerId' });
+  const stats = new Map(statRows.map((r) => [r.key, r]));
+  res.render('landers/index', { title: 'Landing Pages', rows, stats });
 });
 
 landersRouter.get('/new', async (req, res) => {
-  const item = { name: '', url: '', tags: [], status: 'active' };
+  const item = { name: '', url: '', tags: [], status: 'active', mode: 'direct' };
   res.render('landers/form', { title: 'New landing page', isNew: true, item, statuses: landers.STATUSES });
 });
 

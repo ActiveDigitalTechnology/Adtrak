@@ -2,7 +2,7 @@
 <div class="page-head"><h1>Landing Pages</h1><% if (user.role === 'admin') { %><a class="btn btn-primary" href="/landers/new">+ New landing page</a><% } %></div>
 <div class="table-wrap">
 <table class="table">
-  <thead><tr><th>Name</th><th>URL</th><th>Tags</th><th>Status</th><th>Created</th><th></th></tr></thead>
+  <thead><tr><th>Name</th><th>URL</th><th>Tags</th><th>Status</th><th>Created</th><th class="num">Clicks today</th><th></th></tr></thead>
   <tbody>
   <% if (rows.length === 0) { %><tr><td colspan="6" class="muted">No landing pages yet. Create one to use in campaigns.</td></tr><% } %>
   <% for (const l of rows) { %>
@@ -12,6 +12,7 @@
       <td><% if (l.tags && l.tags.length) { %><% for (const t of l.tags) { %><span class="badge" style="background:#eef2ff;color:#4f46e5;margin-right:4px"><%= t %></span><% } %><% } else { %><span class="muted">—</span><% } %></td>
       <td><span class="badge badge-<%= l.status %>"><%= l.status %></span></td>
       <td><%= dt(l.createdAt) %></td>
+      <td class="num"><%= num((stats.get(l.id) || {}).clicks || 0) %></td>
       <td class="actions">
         <a class="btn btn-sm" href="/landers/<%= l.id %>">Preview</a>
         <% if (user.role === 'admin') { %><a class="btn btn-sm" href="/landers/<%= l.id %>/edit">Edit</a>

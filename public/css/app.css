@@ -264,3 +264,7 @@ pre.code-snippet{max-height:420px;white-space:pre;word-break:normal;font-size:12
 
 /* Failed postbacks badge */
 .failed-badge { background: var(--danger); color: #fff; border-radius: 10px; padding: 2px 8px; font-size: 11px; font-weight: 600; }
+
+/* Right-align action buttons */
+.actions { text-align: right; white-space: nowrap; }
+.page-head { display: flex; justify-content: space-between; align-items: center; }
