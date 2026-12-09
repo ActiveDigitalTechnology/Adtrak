@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'adlex-conv-'));
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'adtrak-conv-'));
 process.env.LOG_CLICKS = '0';
 const { getDb } = await import('../src/db/index.js');
 const { recordConversion, conversionId } = await import('../src/services/conversions.js');

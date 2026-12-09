@@ -143,7 +143,7 @@ async function attemptOnce(trigger, req) {
   try {
     const res = await fetch(req.url, {
       method: trigger.method,
-      headers: { 'user-agent': 'adlex-postback/1.0', ...req.headers },
+      headers: { 'user-agent': 'adtrak-postback/1.0', ...req.headers },
       body: trigger.method === 'POST' ? req.body : undefined,
       redirect: 'follow',
       signal: AbortSignal.timeout(trigger.timeoutMs || 5000),

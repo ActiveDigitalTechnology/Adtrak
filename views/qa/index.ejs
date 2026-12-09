@@ -1,6 +1,6 @@
 <%- include('../partials/head', { title }) %>
 <div class="page-head"><h1>QA: load test a campaign</h1></div>
-<p class="muted">Sends waves of test visitors through a campaign link, optionally clicks a brand link on the landing site, then counts the clicks and <code>brandclick</code> conversions adlex stored for this run. Test traffic is tagged, so it can be deleted afterwards.</p>
+<p class="muted">Sends waves of test visitors through a campaign link, optionally clicks an offer link on the landing site, then counts the views, clicks and conversions stored for this run. Test traffic is tagged, so it can be deleted afterwards.</p>
 
 <form method="post" action="/qa" class="form">
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
@@ -8,7 +8,7 @@
     <div class="row">
       <label>Start at
         <select name="startAt" class="js-qa-start"><% for (const [k, label] of startAt) { %><option value="<%= k %>" <%= item.startAt === k ? 'selected' : '' %>><%= label %></option><% } %></select>
-        <span class="hint">Classic: visitors open the site directly and its original session.js / brand-click.js talk to adlex (<code>/se/</code>, <code>/pc/</code>). Set the CMS to Flow = Classic.</span>
+        <span class="hint">Classic: visitors open the site directly and its original session.js talks to Adtrak (<code>/se/</code>, <code>/pc/</code>). Set the CMS to Flow = Classic.</span>
       </label>
       <label class="js-qa-site">Site URL <input type="url" name="landingUrl" value="<%= item.landingUrl || '' %>" placeholder="http://localhost:4110/weightloss">
         <span class="hint">Its domain must be under Sites.</span></label>
@@ -33,12 +33,12 @@
       <label>Total <input type="text" class="js-qa-total" readonly></label>
     </div>
     <div class="row">
-      <label class="check" style="margin-top:22px"><input type="checkbox" name="clickBrand" value="1" <%= item.clickBrand ? 'checked' : '' %>> Click a brand link on the site</label>
+      <label class="check" style="margin-top:22px"><input type="checkbox" name="clickBrand" value="1" <%= item.clickBrand ? 'checked' : '' %>> Click an offer link on the site</label>
       <label>… after (seconds) <input type="number" name="brandDelaySec" min="0" max="30" value="<%= item.brandDelaySec %>"></label>
       <label>Extra link params <input type="text" name="extraParams" value="<%= item.extraParams %>">
         <span class="hint"><code>{rand}</code> = random per visitor, <code>{n}</code> = visitor number.</span></label>
     </div>
-    <p class="muted" style="margin:8px 0 0">Links to affiliate networks are blocked during the test, so no clicks reach them. Requests from this machine aren't rate limited; if test browsers reach adlex through a proxy/public URL they share one IP, limited to <%= rateLimit %> brand clicks per minute (<code>COLLECT_RATE_PER_MIN</code>).</p>
+    <p class="muted" style="margin:8px 0 0">Links to affiliate networks are blocked during the test, so no clicks reach them. Requests from this machine aren't rate limited; if test browsers reach Adtrak through a proxy/public URL they share one IP, limited to <%= rateLimit %> clicks per minute (<code>COLLECT_RATE_PER_MIN</code>).</p>
   </div>
   <button class="btn btn-primary" <%= running ? 'disabled' : '' %>><%= running ? 'A run is in progress…' : 'Start test' %></button>
 </form>

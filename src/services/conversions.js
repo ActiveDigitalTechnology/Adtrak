@@ -11,7 +11,7 @@ import { conversionFingerprint } from '../lib/fingerprint.js';
 import { emitConversion } from '../lib/realtime.js';
 
 export const REJECTED_STATUSES = new Set(['rejected', 'refund', 'chargeback', 'cancelled', 'canceled']);
-/** Conversion type sent by the website (adlex-brand-click.js) when a visitor clicks an offer. */
+/** Conversion type sent by the website (Adtrak-brand-click.js) when a visitor clicks an offer. */
 export const BRANDCLICK_STATUS = 'brandclick';
 
 export function conversionId(clickId, txid) {

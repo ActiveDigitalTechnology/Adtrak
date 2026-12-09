@@ -1,13 +1,13 @@
 /**
  * QA load runs: send waves of test visitors through a campaign link, optionally click a brand link
- * on the landing site, then count what adlex stored for this run.
+ * on the landing site, then count what Adtrak stored for this run.
  *
  * Modes:
  *   browser — real headless Chrome (playwright-core, installed Chrome). Every visitor gets its own
  *             browser context (isolated cookies, like an incognito window), so the website's own
  *             scripts run: landing, token filling, the brand-click beacon.
  *   http    — no browser: follow the campaign redirect and send the brand-click conversion directly.
- *             Tests adlex only, not the website's JavaScript.
+ *             Tests Adtrak only, not the website's JavaScript.
  *
  * All test traffic carries ?adtrak_qa=<runId>; clicks and conversions keep it as `qaRun`, which is
  * how results are counted and how the test data is deleted afterwards.
@@ -25,7 +25,7 @@ import { findByHost } from './sites.js';
 const col = () => getDb().collection('qa_runs');
 export const MODES = [
   ['browser', 'Real browsers (headless Chrome, isolated like incognito)'],
-  ['http', 'HTTP simulation (no browser, tests adlex only)'],
+  ['http', 'HTTP simulation (no browser, tests Adtrak only)'],
 ];
 const MAX_VISITS = 1000;
 const SETTLE_MS = 3000; // let the event bus flush and beacons land before counting
@@ -48,7 +48,7 @@ function int(v, def, min, max) {
 }
 
 export const START_AT = [
-  ['campaign', 'Campaign link (adlex redirect flow)'],
+  ['campaign', 'Campaign link (Adtrak redirect flow)'],
   ['site', 'Site URL (classic flow, like db.bestoffers.biz)'],
 ];
 
@@ -86,7 +86,7 @@ export async function listRuns(limit = 20) {
 export async function markInterrupted() {
   const stale = toList(await col().get()).filter((r) => r.status === 'running' || r.status === 'counting');
   for (const r of stale) {
-    await col().doc(r.id).update({ status: 'failed', error: 'adlex was restarted while this run was in progress', finishedAt: Date.now() });
+    await col().doc(r.id).update({ status: 'failed', error: 'Adtrak was restarted while this run was in progress', finishedAt: Date.now() });
   }
   return stale.length;
 }
@@ -100,7 +100,7 @@ export async function startRun(body) {
   const cfg = fromBody(body);
   let target;
   if (cfg.startAt === 'site') {
-    // Classic flow: visitors open the site directly; its session.js asks adlex /se/ for the clickid.
+    // Classic flow: visitors open the site directly; its session.js asks Adtrak /se/ for the clickid.
     let u = null;
     try {
       u = new URL(cfg.landingUrl);
@@ -108,7 +108,7 @@ export async function startRun(body) {
       // handled below
     }
     if (!u || !/^https?:$/.test(u.protocol)) throw new HttpError(400, 'Enter the site URL to open, e.g. http://localhost:4110/weightloss');
-    if (!(await findByHost(u.hostname))) throw new HttpError(400, `${u.hostname} is not under Sites: adlex would reject its /se/ and /pc/ requests`);
+    if (!(await findByHost(u.hostname))) throw new HttpError(400, `${u.hostname} is not under Sites: Adtrak would reject its /se/ and /pc/ requests`);
     target = { campaignName: u.host + u.pathname, campaignKey: '' };
   } else {
     const campaign = cfg.campaignId ? toObj(await getDb().collection('campaigns').doc(cfg.campaignId).get()) : null;
@@ -159,7 +159,7 @@ export function visitUrl(run, id, n) {
   return `${config.baseUrl}/click/${run.campaignKey}?${qs}`;
 }
 
-/** The site's brand-click report: adlex flow (/postback?status=brandclick) or classic (/pc/?event_type=brandclick). */
+/** The site's brand-click report: Adtrak flow (/postback?status=brandclick) or classic (/pc/?event_type=brandclick). */
 function isBrandReport(url) {
   return (url.includes('/postback') && url.includes('status=brandclick')) || (url.includes('/pc/') && url.includes('event_type=brandclick'));
 }
@@ -217,14 +217,14 @@ async function launchBrowser() {
   }
 }
 
-/** Only adlex itself and registered Sites are reachable: offer links to affiliate networks are blocked. */
-async function allowedHost(hostname, adlexHost) {
-  if (hostname === adlexHost) return true;
+/** Only Adtrak itself and registered Sites are reachable: offer links to affiliate networks are blocked. */
+async function allowedHost(hostname, AdtrakHost) {
+  if (hostname === AdtrakHost) return true;
   return !!(await findByHost(hostname));
 }
 
 async function visitBrowser(browser, url, run, p) {
-  const adlexHost = new URL(config.baseUrl).hostname;
+  const AdtrakHost = new URL(config.baseUrl).hostname;
   const context = await browser.newContext(); // fresh cookies/storage: an incognito window
   try {
     await context.route('**/*', async (route) => {
@@ -234,7 +234,7 @@ async function visitBrowser(browser, url, run, p) {
       } catch {
         // data: / blob: urls
       }
-      if (!host || (await allowedHost(host, adlexHost))) return route.continue();
+      if (!host || (await allowedHost(host, AdtrakHost))) return route.continue();
       return route.abort();
     });
     const page = await context.newPage();
@@ -249,10 +249,10 @@ async function visitBrowser(browser, url, run, p) {
       try {
         const r = await sessionReply;
         const body = (await r.text()).trim();
-        if (r.status() >= 400) throw new Error(`adlex /se/ answered ${r.status()} ${body.slice(0, 60)}`);
+        if (r.status() >= 400) throw new Error(`Adtrak /se/ answered ${r.status()} ${body.slice(0, 60)}`);
         se = body;
       } catch (err) {
-        throw new Error(err.message.startsWith('adlex') ? err.message : 'the site did not call adlex /se/ within 20s');
+        throw new Error(err.message.startsWith('Adtrak') ? err.message : 'the site did not call Adtrak /se/ within 20s');
       }
     }
     if (se) p.landedWithSe++;
@@ -281,7 +281,7 @@ async function visitBrowser(browser, url, run, p) {
     const product = products[Math.floor(Math.random() * products.length)];
     const choices = brands.map((b, i) => (b === product ? i : -1)).filter((i) => i >= 0);
     const link = links.nth(choices[Math.floor(Math.random() * choices.length)]);
-    // adlex flow fills link tokens after load; the classic brand-click.js fills them only at click time
+    // Adtrak flow fills link tokens after load; the classic brand-click.js fills them only at click time
     if (run.startAt !== 'site') {
       const href = (await link.getAttribute('href')) || '';
       if (!/\{[^}]+\}|%7B/i.test(href) && (!se || href.includes(se))) p.linksFilled++;
@@ -289,7 +289,7 @@ async function visitBrowser(browser, url, run, p) {
 
     // Wait until the site's own brand-click report leaves the browser, instead of a fixed pause:
     // closing the browser too early would drop a report a real visitor's browser still sends.
-    // Whether adlex stored it is checked against the database at the end of the run.
+    // Whether Adtrak stored it is checked against the database at the end of the run.
     const report = context.waitForEvent('request', { predicate: (r) => isBrandReport(r.url()), timeout: 15000 });
     // If the click below fails, the context closes and this wait rejects with nobody awaiting it:
     // mark it handled so it can't become an unhandled rejection.
@@ -345,7 +345,7 @@ async function visitHttpClassic(url, run, p) {
   params.set('page_url', landing.pathname.replace(/^\/|\/$/g, ''));
   const r1 = await fetch(`${config.baseUrl}/se/?${params}`, { headers });
   const se = (await r1.text()).trim();
-  if (r1.status >= 400) throw new Error(`adlex /se/ answered ${r1.status} ${se.slice(0, 60)}`);
+  if (r1.status >= 400) throw new Error(`Adtrak /se/ answered ${r1.status} ${se.slice(0, 60)}`);
   p.landed++;
   p.landedWithSe++;
   if (!run.clickBrand) return;

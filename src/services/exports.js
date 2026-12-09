@@ -289,7 +289,7 @@ export async function serveExportByToken(req, res) {
     const decoded = h.startsWith('Basic ') ? Buffer.from(h.slice(6), 'base64').toString('utf8') : '';
     const i = decoded.indexOf(':');
     if (i < 0 || !safeEqual(decoded.slice(0, i), exp.authUser) || !safeEqual(decoded.slice(i + 1), exp.authPassword)) {
-      res.set('WWW-Authenticate', 'Basic realm="adlex export", charset="UTF-8"');
+      res.set('WWW-Authenticate', 'Basic realm="adtrak export", charset="UTF-8"');
       return res.status(401).type('text').send('Authentication required');
     }
   }

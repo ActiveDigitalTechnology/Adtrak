@@ -23,7 +23,7 @@ authRouter.post('/login', async (req, res) => {
 
 authRouter.post('/logout', (req, res) => {
   req.session.destroy(() => {
-    res.clearCookie('adlex.sid');
+    res.clearCookie('adtrak.sid');
     res.redirect('/login');
   });
 });

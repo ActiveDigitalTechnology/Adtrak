@@ -35,9 +35,9 @@
 
 <% if (r) { const clicksOk = r.clicks === p.landed; const brandOk = r.brandClickConversions === p.brandClicked; %>
 <div class="card">
-  <h2>What adlex stored</h2>
+  <h2>What Adtrak stored</h2>
   <table class="table">
-    <thead><tr><th>Check</th><th class="num">Expected</th><th class="num">In adlex</th><th></th></tr></thead>
+    <thead><tr><th>Check</th><th class="num">Expected</th><th class="num">In Adtrak</th><th></th></tr></thead>
     <tbody>
       <tr><td>Clicks in the click log</td><td class="num"><%= num(p.landed) %></td><td class="num"><%= num(r.clicks) %></td><td><span class="badge <%= clicksOk ? 'badge-ok' : 'badge-fail' %>"><%= clicksOk ? 'OK' : 'mismatch' %></span></td></tr>
       <tr><td>Clicks with an ad click id</td><td class="num">—</td><td class="num"><%= num(r.clicksWithAdClickId) %></td><td></td></tr>
@@ -52,7 +52,7 @@
     <div class="stat-row"><% for (const [b, n] of Object.entries(r.byBrand).sort((a, b) => b[1] - a[1])) { %><div class="stat"><div class="lbl"><%= b %></div><div class="val"><%= num(n) %></div></div><% } %></div>
   <% } %>
   <% if (!clicksOk || (run.clickBrand && !brandOk)) { %>
-    <p class="muted">Common causes: the landing domain isn't under Sites (brand clicks get 403), the offer doesn't append <code>se</code>, visits that errored, or — when the test browsers reach adlex through its public URL rather than from the same machine — the per-IP limit of <%= rateLimit %> brand clicks per minute (<code>COLLECT_RATE_PER_MIN</code>).</p>
+    <p class="muted">Common causes: the landing domain isn't under Sites (brand clicks get 403), the offer doesn't append <code>se</code>, visits that errored, or — when the test browsers reach Adtrak through its public URL rather than from the same machine — the per-IP limit of <%= rateLimit %> brand clicks per minute (<code>COLLECT_RATE_PER_MIN</code>).</p>
   <% } %>
   <p><a class="btn btn-sm" href="/clicklog?preset=today">Open click log</a> <a class="btn btn-sm" href="/conversions?preset=today">Open conversions</a></p>
 </div>

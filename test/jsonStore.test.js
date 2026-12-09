@@ -6,7 +6,7 @@ import path from 'node:path';
 import { JsonStore } from '../src/db/jsonStore.js';
 
 function tmpDir() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'adlex-test-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'adtrak-test-'));
 }
 
 test('set/get/update/delete/create semantics', async () => {
