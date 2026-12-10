@@ -28,3 +28,53 @@
 </table>
 </div>
 <%- include('../partials/foot') %>
+
+<div class="card" style="margin-top:24px">
+  <h2>Live Feed</h2>
+  <div class="stat-row" id="live-stats" style="margin-bottom:12px">
+    <div class="stat"><div class="lbl">Clicks (session)</div><div class="val" id="live-clicks">0</div></div>
+    <div class="stat"><div class="lbl">Conversions (session)</div><div class="val" id="live-convs">0</div></div>
+    <div class="stat"><div class="lbl">Revenue (session)</div><div class="val" id="live-revenue">$0.00</div></div>
+    <div class="stat"><div class="lbl">Bot clicks</div><div class="val" id="live-bots">0</div></div>
+  </div>
+  <div id="live-feed" style="max-height:300px;overflow-y:auto;font-family:monospace;font-size:12px"></div>
+</div>
+
+<script>
+(function() {
+  const feed = document.getElementById('live-feed');
+  let clicks = 0, convs = 0, revenue = 0, bots = 0;
+  const es = new EventSource('/api/stream');
+  es.addEventListener('click', function(e) {
+    const d = JSON.parse(e.data);
+    clicks++;
+    if (d.bot) bots++;
+    document.getElementById('live-clicks').textContent = clicks;
+    document.getElementById('live-bots').textContent = bots;
+    const row = document.createElement('div');
+    row.style.padding = '4px 0';
+    row.style.borderBottom = '1px solid var(--border)';
+    row.innerHTML = '<span style="color:var(--muted)">' + new Date(d.createdAt).toLocaleTimeString() + '</span> ' +
+      '<span class="badge ' + (d.bot ? 'badge-fail' : 'badge-ok') + '">' + (d.bot ? 'BOT' : 'HUMAN') + '</span> ' +
+      'Click ' + d.id.slice(0,8) + '… | ' + (d.country || '??') + ' | ' + d.device + '/' + d.os + ' | $' + (d.cost||0).toFixed(2);
+    feed.insertBefore(row, feed.firstChild);
+    if (feed.children.length > 100) feed.removeChild(feed.lastChild);
+  });
+  es.addEventListener('conversion', function(e) {
+    const d = JSON.parse(e.data);
+    convs++;
+    revenue += (d.payout || 0);
+    document.getElementById('live-convs').textContent = convs;
+    document.getElementById('live-revenue').textContent = '$' + revenue.toFixed(2);
+    const row = document.createElement('div');
+    row.style.padding = '4px 0';
+    row.style.borderBottom = '1px solid var(--border)';
+    row.style.color = 'var(--success)';
+    row.innerHTML = '<span style="color:var(--muted)">' + new Date(d.createdAt).toLocaleTimeString() + '</span> ' +
+      '<span class="badge badge-ok">CONV</span> ' +
+      d.id.slice(0,8) + '… | ' + d.status + ' | $' + (d.payout||0).toFixed(2);
+    feed.insertBefore(row, feed.firstChild);
+    if (feed.children.length > 100) feed.removeChild(feed.lastChild);
+  });
+})();
+</script>
