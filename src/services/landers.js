@@ -34,6 +34,7 @@ function fromBody(body) {
     url: String(body.url || '').trim(),
     tags: parseTags(body.tags),
     status: body.status || 'active',
+    mode: body.mode === 'redirect' ? 'redirect' : 'direct',
   };
 }
 

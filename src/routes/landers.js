@@ -1,16 +1,21 @@
 import { Router } from 'express';
 import * as landers from '../services/landers.js';
 import { flash, HttpError } from '../lib/http.js';
+import { parseRange } from '../lib/time.js';
+import * as reports from '../services/reports.js';
 
 export const landersRouter = Router();
 
 landersRouter.get('/', async (req, res) => {
   const rows = await landers.list();
-  res.render('landers/index', { title: 'Landing Pages', rows });
+  const today = parseRange({ preset: 'today' });
+  const { rows: statRows } = await reports.aggregate({ from: today.from, to: today.to, groupBy: 'landerId' });
+  const stats = new Map(statRows.map((r) => [r.key, r]));
+  res.render('landers/index', { title: 'Landing Pages', rows, stats });
 });
 
 landersRouter.get('/new', async (req, res) => {
-  const item = { name: '', url: '', tags: [], status: 'active' };
+  const item = { name: '', url: '', tags: [], status: 'active', mode: 'direct' };
   res.render('landers/form', { title: 'New landing page', isNew: true, item, statuses: landers.STATUSES });
 });
 
@@ -49,6 +54,15 @@ landersRouter.post('/:id', async (req, res) => {
   }
 });
 
+
+landersRouter.post('/:id/clone', async (req, res) => {
+  const existing = await landers.getById(req.params.id);
+  if (!existing) return res.status(404).send('Not found');
+  const body = { name: existing.name + ' (copy)', url: existing.url, tags: existing.tags, status: existing.status };
+  const item = await landers.create(body);
+  flash(req, 'success', 'Landing page cloned');
+  res.redirect('/landers/' + item.id);
+});
 landersRouter.post('/:id/delete', async (req, res) => {
   try {
     await landers.remove(req.params.id);

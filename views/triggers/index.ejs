@@ -1,6 +1,6 @@
 <%- include('../partials/head', { title }) %>
-<div class="page-head"><h1>Postback <span class="muted">(outgoing postbacks to traffic sources)</span></h1>
-  <div><a class="btn" href="/triggers/logs">Logs</a> <% if (user.role === 'admin') { %><a class="btn btn-primary" href="/triggers/new">+ New post back</a><% } %></div>
+<div class="page-head"><h1>Postbacks <span class="muted">(outgoing postbacks to traffic sources)</span></h1>
+  <div><a class="btn" href="/triggers/logs">Logs</a> <% if (user.role === 'admin') { %><a class="btn btn-primary" href="/triggers/new">+ New Postback</a><% } %></div>
 </div>
 <form method="get" class="filters" action="/triggers">
   <label>Traffic source

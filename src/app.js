@@ -23,13 +23,11 @@ import { conversionsRouter } from './routes/conversions.js';
 import { sitesRouter } from './routes/sites.js';
 import { exportsRouter } from './routes/exports.js';
 import { qaRouter } from './routes/qa.js';
-import { integrationRouter } from './routes/integration.js';
 import { landersRouter } from './routes/landers.js';
 import { accountRouter } from './routes/account.js';
 import { networksRouter } from './routes/networks.js';
 import { campaignLinksRouter } from './routes/campaignLinks.js';
 import { funnelRouter } from './routes/funnel.js';
-import { realtimeRouter } from './routes/realtime.js';
 import { streamRouter } from './routes/stream.js';
 import { apiRouter } from './routes/api.js';
 import * as users from './services/users.js';
@@ -43,10 +41,8 @@ export const NAV = [
   { href: '/offers', label: 'Offers' },
   { href: '/networks', label: 'Affiliate Networks' },
   { href: '/sources', label: 'Traffic Sources' },
-  { href: '/triggers', label: 'Postback' },
-  { href: '/integration', label: 'Integration' },
+  { href: '/triggers', label: 'Postbacks' },
   { href: '/qa', label: 'Test Traffic', role: 'admin' },
-  { href: '/realtime', label: 'Real-Time' },
   {
     label: 'Reports',
     children: [
@@ -124,7 +120,6 @@ export function createApp() {
   app.use('/campaigns', campaignsRouter);
   app.use('/campaign-links', campaignLinksRouter);
 app.use('/funnel', funnelRouter);
-app.use('/realtime', realtimeRouter);
 app.use('/api', streamRouter);
 app.use('/api/v1', apiRouter);
   app.use('/landers', landersRouter);
@@ -137,7 +132,6 @@ app.use('/api/v1', apiRouter);
   app.use('/conversions', conversionsRouter);
   app.use('/sites', sitesRouter);
   app.use('/exports', exportsRouter);
-  app.use('/integration', integrationRouter);
   app.use('/qa', requireAdmin, qaRouter);
   app.use('/users', requireAdmin, usersRouter);
 
