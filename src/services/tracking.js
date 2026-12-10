@@ -270,6 +270,8 @@ export async function handleClick(req, res) {
     countryName: geo.countryName || '',
     city: geo.city || '',
     region: geo.region || '',
+    lat: geo.lat || 0,
+    lon: geo.lon || 0,
     isp: geo.isp || '',
     timezone: geo.timezone || '',
     bot: botInfo.isBot,
