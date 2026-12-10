@@ -16,21 +16,20 @@
 <header class="topbar">
   <a class="brand" href="/reports"><span class="brand-mark">A</span><%= appName %></a>
   <button class="mobile-menu-btn" onclick="document.querySelector('.mobile-nav').classList.toggle('open')" aria-label="Menu">☰</button>
-  <nav class="tabs">
-    <% for (const item of nav) { if (item.children || (item.role && user.role !== item.role)) continue; %>
-      <a href="<%= item.href %>" class="<%= isActive(item.href) ? 'active' : '' %>"><%= item.label %></a>
-    <% } %>
-  </nav>
-  <% for (const item of nav) { if (!item.children) continue; const kids = item.children.filter((c) => !c.role || user.role === c.role); if (!kids.length) continue; const dropActive = kids.some((c) => isActive(c.href)); %>
-    <div class="dropdown" data-dropdown>
-      <button type="button" class="tab-btn js-dropdown-btn<%= dropActive ? ' active' : '' %>" aria-haspopup="true" aria-expanded="false"><%= item.label %> <span class="chev">▾</span></button>
-      <div class="dropdown-menu" role="menu">
-        <% for (const c of kids) { %>
-          <a role="menuitem" href="<%= c.href %>" class="<%= isActive(c.href) ? 'active' : '' %>"><%- menuIcon(c.href) %><%= c.label %></a>
-        <% } %>
+  <nav class="tabs" style="display:flex;align-items:center;gap:4px;justify-content:center">
+    <% for (const item of nav) { if (item.role && user.role !== item.role) continue; if (item.children) { const kids = item.children.filter((c) => !c.role || user.role === c.role); if (!kids.length) continue; const dropActive = kids.some((c) => isActive(c.href)); %>
+      <div class="dropdown" data-dropdown style="display:inline-block">
+        <button type="button" class="tab-btn js-dropdown-btn<%= dropActive ? ' active' : '' %>" aria-haspopup="true" aria-expanded="false"><%= item.label %> <span class="chev">▾</span></button>
+        <div class="dropdown-menu" role="menu">
+          <% for (const c of kids) { %>
+            <a role="menuitem" href="<%= c.href %>" class="<%= isActive(c.href) ? 'active' : '' %>"><%- menuIcon(c.href) %><%= c.label %></a>
+          <% } %>
+        </div>
       </div>
-    </div>
-  <% } %>
+    <% } else { %>
+      <a href="<%= item.href %>" class="<%= isActive(item.href) ? 'active' : '' %>"><%= item.label %></a>
+    <% } } %>
+  </nav>
   <div class="dropdown" data-dropdown>
     <button type="button" class="avatar-btn js-dropdown-btn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
       <span class="avatar"><%= initials %></span><span class="chev">▾</span>

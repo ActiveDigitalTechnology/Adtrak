@@ -42,7 +42,6 @@ export const NAV = [
   { href: '/networks', label: 'Affiliate Networks' },
   { href: '/sources', label: 'Traffic Sources' },
   { href: '/triggers', label: 'Postbacks' },
-  { href: '/qa', label: 'Test Traffic', role: 'admin' },
   {
     label: 'Reports',
     children: [
@@ -53,6 +52,7 @@ export const NAV = [
       { href: '/funnel', label: 'Funnel' },
     ],
   },
+  { href: '/qa', label: 'Test Traffic', role: 'admin' },
 ];
 
 export function createApp() {

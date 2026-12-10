@@ -18,7 +18,7 @@
       <td class="actions">
         <% if (user.role === 'admin') { %>
           <a class="btn btn-sm" href="/campaigns/<%= c.id %>/edit">Edit</a>
-          <form method="post" action="/campaigns/<%= c.id %>/clone" style="display:inline"><button class="btn btn-sm" style="background:#0d6efd;color:#fff;border-color:#0d6efd">Clone</button></form>
+          <form method="post" action="/campaigns/<%= c.id %>/clone" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm" style="background:#0d6efd;color:#fff;border-color:#0d6efd">Clone</button></form>
           <form method="post" action="/campaigns/<%= c.id %>/delete" style="display:inline" onsubmit="return confirm('Delete this campaign?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-danger">Delete</button></form>
         <% } %>
       </td>
@@ -27,17 +27,16 @@
   </tbody>
 </table>
 </div>
-<%- include('../partials/foot') %>
 
-<div class="card" style="margin-top:24px">
-  <h2>Live Feed</h2>
-  <div class="stat-row" id="live-stats" style="margin-bottom:12px">
-    <div class="stat"><div class="lbl">Clicks (session)</div><div class="val" id="live-clicks">0</div></div>
-    <div class="stat"><div class="lbl">Conversions (session)</div><div class="val" id="live-convs">0</div></div>
-    <div class="stat"><div class="lbl">Revenue (session)</div><div class="val" id="live-revenue">$0.00</div></div>
-    <div class="stat"><div class="lbl">Bot clicks</div><div class="val" id="live-bots">0</div></div>
+<div class="card" style="margin-top:32px;padding:28px;background:linear-gradient(135deg,rgba(197,162,83,.08),rgba(15,23,42,.6));border:1px solid rgba(197,162,83,.25);border-radius:16px">
+  <h2 style="text-align:center;margin-bottom:20px;font-weight:600;letter-spacing:.5px">Live Traffic Feed</h2>
+  <div style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:20px">
+    <div class="stat" style="text-align:center;min-width:140px"><div class="lbl" style="text-transform:uppercase;font-size:11px;letter-spacing:1px">Clicks</div><div class="val" id="live-clicks" style="font-size:28px;font-weight:700">0</div></div>
+    <div class="stat" style="text-align:center;min-width:140px"><div class="lbl" style="text-transform:uppercase;font-size:11px;letter-spacing:1px">Conversions</div><div class="val" id="live-convs" style="font-size:28px;font-weight:700">0</div></div>
+    <div class="stat" style="text-align:center;min-width:140px"><div class="lbl" style="text-transform:uppercase;font-size:11px;letter-spacing:1px">Revenue</div><div class="val" id="live-revenue" style="font-size:28px;font-weight:700">$0.00</div></div>
+    <div class="stat" style="text-align:center;min-width:140px"><div class="lbl" style="text-transform:uppercase;font-size:11px;letter-spacing:1px">Bot clicks</div><div class="val" id="live-bots" style="font-size:28px;font-weight:700">0</div></div>
   </div>
-  <div id="live-feed" style="max-height:300px;overflow-y:auto;font-family:monospace;font-size:12px"></div>
+  <div id="live-feed" style="max-height:260px;overflow-y:auto;font-size:13px;border-top:1px solid var(--border);padding-top:12px"></div>
 </div>
 
 <script>
@@ -52,13 +51,13 @@
     document.getElementById('live-clicks').textContent = clicks;
     document.getElementById('live-bots').textContent = bots;
     const row = document.createElement('div');
-    row.style.padding = '4px 0';
-    row.style.borderBottom = '1px solid var(--border)';
-    row.innerHTML = '<span style="color:var(--muted)">' + new Date(d.createdAt).toLocaleTimeString() + '</span> ' +
-      '<span class="badge ' + (d.bot ? 'badge-fail' : 'badge-ok') + '">' + (d.bot ? 'BOT' : 'HUMAN') + '</span> ' +
-      'Click ' + d.id.slice(0,8) + '… | ' + (d.country || '??') + ' | ' + d.device + '/' + d.os + ' | $' + (d.cost||0).toFixed(2);
+    row.style.cssText = 'display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06)';
+    row.innerHTML = '<span style="color:var(--muted)">' + new Date(d.createdAt).toLocaleTimeString() + '</span>' +
+      ' <span class="badge ' + (d.bot ? 'badge-fail' : 'badge-ok') + '">' + (d.bot ? 'BOT' : 'HUMAN') + '</span>' +
+      ' <span>Click ' + d.id.slice(0,8) + '… · ' + (d.country || '??') + ' · ' + d.device + '/' + d.os + '</span>' +
+      ' <span style="color:var(--accent)">$' + (d.cost||0).toFixed(2) + '</span>';
     feed.insertBefore(row, feed.firstChild);
-    if (feed.children.length > 100) feed.removeChild(feed.lastChild);
+    if (feed.children.length > 50) feed.removeChild(feed.lastChild);
   });
   es.addEventListener('conversion', function(e) {
     const d = JSON.parse(e.data);
@@ -67,14 +66,77 @@
     document.getElementById('live-convs').textContent = convs;
     document.getElementById('live-revenue').textContent = '$' + revenue.toFixed(2);
     const row = document.createElement('div');
-    row.style.padding = '4px 0';
-    row.style.borderBottom = '1px solid var(--border)';
-    row.style.color = 'var(--success)';
-    row.innerHTML = '<span style="color:var(--muted)">' + new Date(d.createdAt).toLocaleTimeString() + '</span> ' +
-      '<span class="badge badge-ok">CONV</span> ' +
-      d.id.slice(0,8) + '… | ' + d.status + ' | $' + (d.payout||0).toFixed(2);
+    row.style.cssText = 'display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);color:var(--success)';
+    row.innerHTML = '<span style="color:var(--muted)">' + new Date(d.createdAt).toLocaleTimeString() + '</span>' +
+      ' <span class="badge badge-ok">CONV</span>' +
+      ' <span>' + d.id.slice(0,8) + '… · ' + d.status + '</span>' +
+      ' <span style="font-weight:600">$' + (d.payout||0).toFixed(2) + '</span>';
     feed.insertBefore(row, feed.firstChild);
-    if (feed.children.length > 100) feed.removeChild(feed.lastChild);
+    if (feed.children.length > 50) feed.removeChild(feed.lastChild);
   });
 })();
 </script>
+
+<div class="card" style="margin-top:32px;padding:24px;text-align:center;background:linear-gradient(135deg,#0f172a,#1e293b);border:1px solid #334155">
+  <h2 style="margin-bottom:12px;color:#f1f5f9">Global Traffic Globe</h2>
+  <canvas id="globe" width="500" height="500" style="max-width:100%;cursor:grab;display:block;margin:0 auto;border-radius:50%;background:#020617"></canvas>
+  <p class="muted" style="margin-top:8px;font-size:12px;color:#94a3b8">Drag to rotate · Live traffic points appear as they arrive</p>
+  <div id="globe-fallback" style="display:none;color:#f87171;margin-top:8px">WebGL not available</div>
+</div>
+<script>
+(function() {
+  var canvas = document.getElementById('globe');
+  if (!canvas) return;
+  if (typeof THREE === 'undefined') { document.getElementById('globe-fallback').style.display='block'; return; }
+  var w = canvas.width, h = canvas.height;
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(45, w/h, 0.1, 1000);
+  camera.position.z = 2.8;
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false }); }
+  catch(e){ document.getElementById('globe-fallback').style.display='block'; return; }
+  renderer.setSize(w, h);
+  renderer.setClearColor(0x020617, 1);
+  var texLoader = new THREE.TextureLoader();
+  texLoader.crossOrigin = 'anonymous';
+  var earthTex = texLoader.load('https://threejs.org/examples/textures/land_ocean_ice_cloud_2048.jpg', function(t){ sphere.material.needsUpdate = true; }, undefined, function(err){ console.error('texture load failed', err); sphere.material.color.setHex(0x22c55e); sphere.material.map = null; sphere.material.needsUpdate = true; });
+  var sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 64), new THREE.MeshPhongMaterial({ map: earthTex, color: 0xffffff, shininess: 25 }));
+  scene.add(sphere);
+  var wire = new THREE.Mesh(new THREE.SphereGeometry(1.002, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfbbf24, wireframe: true, opacity: 0.25, transparent: true }));
+  scene.add(wire);
+  var light = new THREE.DirectionalLight(0xffffff, 1.4);
+  light.position.set(5,3,5);
+  scene.add(light);
+  scene.add(new THREE.AmbientLight(0x404040, 0.8));
+  var dragging=false, px=0, py=0, rx=0, ry=0;
+  canvas.addEventListener('mousedown', function(e){ dragging=true; px=e.clientX; py=e.clientY; canvas.style.cursor='grabbing'; });
+  window.addEventListener('mouseup', function(){ dragging=false; canvas.style.cursor='grab'; });
+  window.addEventListener('mousemove', function(e){ if(!dragging) return; ry+=(e.clientX-px)*0.005; rx+=(e.clientY-py)*0.005; px=e.clientX; py=e.clientY; });
+  var points=[];
+  function addPoint(){
+    var p=new THREE.Mesh(new THREE.SphereGeometry(0.025,8,8), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+    var lat=(Math.random()-0.5)*Math.PI;
+    var lon=(Math.random()-0.5)*2*Math.PI;
+    p.position.set(Math.cos(lat)*Math.cos(lon), Math.sin(lat), Math.cos(lat)*Math.sin(lon));
+    scene.add(p);
+    points.push(p);
+    if(points.length>80){ scene.remove(points.shift()); }
+  }
+  try {
+    var es=new EventSource('/api/stream');
+    es.addEventListener('click', addPoint);
+    es.addEventListener('conversion', function(){ addPoint(); addPoint(); });
+  } catch(e){}
+  function animate(){
+    requestAnimationFrame(animate);
+    if(!dragging) ry+=0.003;
+    sphere.rotation.x=rx; sphere.rotation.y=ry;
+    wire.rotation.x=rx; wire.rotation.y=ry;
+    points.forEach(function(p){ p.rotation.x=rx; p.rotation.y=ry; });
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+
+<%- include('../partials/foot') %>
