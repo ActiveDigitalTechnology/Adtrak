@@ -268,3 +268,9 @@ pre.code-snippet{max-height:420px;white-space:pre;word-break:normal;font-size:12
 /* Right-align action buttons */
 .actions { display: flex; justify-content: flex-end; gap: 4px; white-space: nowrap; align-items: center; }
 .page-head { display: flex; justify-content: space-between; align-items: center; }
+
+/* Center top menu */
+.topbar { justify-content: center; }
+.topbar .brand { margin-right: auto; }
+.topbar .tabs { margin: 0 auto; }
+.topbar .dropdown { margin-left: 0; }
