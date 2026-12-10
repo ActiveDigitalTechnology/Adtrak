@@ -82,6 +82,7 @@
   <canvas id="globe" width="500" height="500" style="max-width:100%;cursor:grab;display:block;margin:0 auto;border-radius:50%;background:#020617"></canvas>
   <p class="muted" style="margin-top:8px;font-size:12px;color:#94a3b8">Drag to rotate · Live traffic points appear as they arrive</p>
   <div id="globe-fallback" style="display:none;color:#f87171;margin-top:8px">WebGL not available</div>
+  <div id="globe-status" style="color:#94a3b8;margin-top:6px;font-size:12px">Initialising globe…</div>
 </div>
 <script>
 (function() {
@@ -97,17 +98,21 @@
   catch(e){ document.getElementById('globe-fallback').style.display='block'; return; }
   renderer.setSize(w, h);
   renderer.setClearColor(0x020617, 1);
+  var statusEl = document.getElementById('globe-status');
   var texLoader = new THREE.TextureLoader();
-  texLoader.crossOrigin = 'anonymous';
-  var earthTex = texLoader.load('https://threejs.org/examples/textures/land_ocean_ice_cloud_2048.jpg', function(t){ sphere.material.needsUpdate = true; }, undefined, function(err){ console.error('texture load failed', err); sphere.material.color.setHex(0x22c55e); sphere.material.map = null; sphere.material.needsUpdate = true; });
+  var earthTex = texLoader.load('/img/earth.jpg', function(t){ sphere.material.needsUpdate = true; if (statusEl) statusEl.textContent = 'Earth texture loaded \u00b7 THREE r' + THREE.REVISION; }, undefined, function(err){ console.error('texture load failed', err); if (statusEl) statusEl.textContent = 'Texture failed to load \u2014 showing fallback material'; sphere.material.color.setHex(0x22c55e); sphere.material.map = null; sphere.material.needsUpdate = true; });
+  earthTex.encoding = THREE.sRGBEncoding;
+  if (statusEl) statusEl.textContent = 'Loading Earth texture\u2026';
   var sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 64), new THREE.MeshPhongMaterial({ map: earthTex, color: 0xffffff, shininess: 25 }));
-  scene.add(sphere);
+  var globe = new THREE.Group();
+  scene.add(globe);
+  globe.add(sphere);
   var wire = new THREE.Mesh(new THREE.SphereGeometry(1.002, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfbbf24, wireframe: true, opacity: 0.25, transparent: true }));
-  scene.add(wire);
-  var light = new THREE.DirectionalLight(0xffffff, 1.4);
+  globe.add(wire);
+  var light = new THREE.DirectionalLight(0xffffff, 1.0);
   light.position.set(5,3,5);
   scene.add(light);
-  scene.add(new THREE.AmbientLight(0x404040, 0.8));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
   var dragging=false, px=0, py=0, rx=0, ry=0;
   canvas.addEventListener('mousedown', function(e){ dragging=true; px=e.clientX; py=e.clientY; canvas.style.cursor='grabbing'; });
   window.addEventListener('mouseup', function(){ dragging=false; canvas.style.cursor='grab'; });
@@ -118,9 +123,9 @@
     var lat=(Math.random()-0.5)*Math.PI;
     var lon=(Math.random()-0.5)*2*Math.PI;
     p.position.set(Math.cos(lat)*Math.cos(lon), Math.sin(lat), Math.cos(lat)*Math.sin(lon));
-    scene.add(p);
+    globe.add(p);
     points.push(p);
-    if(points.length>80){ scene.remove(points.shift()); }
+    if(points.length>80){ globe.remove(points.shift()); }
   }
   try {
     var es=new EventSource('/api/stream');
@@ -130,9 +135,7 @@
   function animate(){
     requestAnimationFrame(animate);
     if(!dragging) ry+=0.003;
-    sphere.rotation.x=rx; sphere.rotation.y=ry;
-    wire.rotation.x=rx; wire.rotation.y=ry;
-    points.forEach(function(p){ p.rotation.x=rx; p.rotation.y=ry; });
+    globe.rotation.x=rx; globe.rotation.y=ry;
     renderer.render(scene, camera);
   }
   animate();
