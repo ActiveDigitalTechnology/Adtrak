@@ -78,7 +78,7 @@
 
 <div style="margin-top:24px;text-align:center;border-top:1px solid var(--border);padding-top:16px">
   <h2 style="margin-bottom:12px">Global Traffic Globe</h2>
-  <canvas id="globe" width="500" height="500" style="max-width:100%;cursor:grab;display:block;margin:0 auto;border-radius:16px;background:radial-gradient(circle at 50% 38%, #0c4a6e 0%, #082f49 45%, #020617 78%)"></canvas>
+  <canvas id="globe" width="500" height="500" style="max-width:100%;cursor:grab;display:block;margin:0 auto;background:transparent"></canvas>
   <p class="muted" style="margin-top:8px;font-size:12px">Drag to rotate · Live traffic points appear as they arrive</p>
   <div id="globe-fallback" style="display:none;color:#f87171;margin-top:8px">WebGL not available</div>
   <div id="globe-status" style="color:#f87171;margin-top:6px;font-size:12px"></div>
@@ -101,6 +101,7 @@
   var statusEl = document.getElementById('globe-status');
   var globe = new THREE.Group();
   scene.add(globe);
+  globe.add(new THREE.Mesh(new THREE.SphereGeometry(0.995, 48, 48), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true })));
   function makeDotSprite() {
     var c = document.createElement('canvas'); c.width = 64; c.height = 64;
     var g = c.getContext('2d');
@@ -119,7 +120,7 @@
     var data = ctx.getImageData(0, 0, W, H).data;
     var positions = [], colors = [];
     var N = 20000, golden = Math.PI * (3 - Math.sqrt(5));
-    var cCyan = new THREE.Color(0x67e8f9), cWhite = new THREE.Color(0xffffff), tmp = new THREE.Color();
+    var cCyan = new THREE.Color(0x0284c7), cWhite = new THREE.Color(0x38bdf8), tmp = new THREE.Color();
     for (var i = 0; i < N; i++) {
       var y = 1 - (i / (N - 1)) * 2;
       var rc = Math.sqrt(Math.max(0, 1 - y * y));
@@ -132,56 +133,60 @@
       var r = data[idx], b = data[idx + 2];
       if (b > r + 18) continue; // ocean pixel -> no dot
       positions.push(x, y, z);
-      tmp.copy(cCyan).lerp(cWhite, Math.random() * 0.55);
+      tmp.copy(cCyan).lerp(cWhite, Math.random() * 0.45);
       colors.push(tmp.r, tmp.g, tmp.b);
     }
     var geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    var mat = new THREE.PointsMaterial({ size: 0.028, map: makeDotSprite(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, sizeAttenuation: true });
+    var mat = new THREE.PointsMaterial({ size: 0.028, map: makeDotSprite(), transparent: true, depthWrite: false, blending: THREE.NormalBlending, opacity: 0.95, vertexColors: true, sizeAttenuation: true });
     globe.add(new THREE.Points(geo, mat));
   }
   var earthImg = new Image();
   earthImg.onload = function() { buildDottedEarth(earthImg); };
   earthImg.onerror = function(err) { console.error('texture load failed', err); if (statusEl) statusEl.textContent = 'Globe texture failed to load — showing fallback material'; globe.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), new THREE.MeshBasicMaterial({ color: 0x22c55e }))); };
   earthImg.src = '/img/earth.jpg';
-  var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeDotSprite(), color: 0x0e7490, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
-  halo.scale.set(3.4, 3.4, 1);
-  scene.add(halo);
-  (function() {
-    var pos = [], n = 220;
-    for (var i = 0; i < n; i++) {
-      var rr = 1.3 + Math.random() * 0.7, t = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
-      pos.push(rr * Math.sin(ph) * Math.cos(t), rr * Math.cos(ph), rr * Math.sin(ph) * Math.sin(t));
-    }
-    var g2 = new THREE.BufferGeometry();
-    g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    var m2 = new THREE.PointsMaterial({ size: 0.02, map: makeDotSprite(), color: 0x7dd3fc, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
-    scene.add(new THREE.Points(g2, m2));
-  })();
   var dragging=false, px=0, py=0, rx=0, ry=0;
   canvas.addEventListener('mousedown', function(e){ dragging=true; px=e.clientX; py=e.clientY; canvas.style.cursor='grabbing'; });
   window.addEventListener('mouseup', function(){ dragging=false; canvas.style.cursor='grab'; });
   window.addEventListener('mousemove', function(e){ if(!dragging) return; ry+=(e.clientX-px)*0.005; rx+=(e.clientY-py)*0.005; px=e.clientX; py=e.clientY; });
-  var points=[];
-  function addPoint(){
-    var p=new THREE.Mesh(new THREE.SphereGeometry(0.025,8,8), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
-    var lat=(Math.random()-0.5)*Math.PI;
-    var lon=(Math.random()-0.5)*2*Math.PI;
-    p.position.set(Math.cos(lat)*Math.cos(lon), Math.sin(lat), Math.cos(lat)*Math.sin(lon));
-    globe.add(p);
-    points.push(p);
-    if(points.length>80){ globe.remove(points.shift()); }
+  var COUNTRY_COORDS = {"US":[39.8,-98.6],"CA":[56.1,-106.3],"MX":[23.6,-102.6],"BR":[-14.2,-51.9],"AR":[-38.4,-63.6],"CL":[-31.8,-70.7],"CO":[4.6,-74.1],"PE":[-9.2,-75],"VE":[7.1,-66.2],"EC":[-1.8,-78.2],"UY":[-32.5,-55.8],"PY":[-23.4,-58.4],"BO":[-17.1,-64.9],"GT":[15.5,-90.3],"CU":[21.5,-77.8],"DO":[18.7,-70.2],"PA":[8.5,-80.8],"CR":[9.7,-84.1],"PR":[18.2,-66.4],"JM":[18.1,-77.3],"TT":[10.4,-61.3],"GB":[54,-2.5],"IE":[53.4,-8.2],"FR":[46.6,2.5],"DE":[51.1,10.4],"ES":[40.2,-3.6],"IT":[42.8,12.8],"PT":[39.6,-8],"NL":[52.2,5.3],"BE":[50.6,4.6],"LU":[49.8,6.1],"CH":[46.8,8.2],"AT":[47.6,14.1],"PL":[51.9,19.4],"CZ":[49.8,15.5],"SK":[48.7,19.5],"HU":[47.2,19.5],"RO":[45.9,25],"BG":[42.8,25.5],"HR":[45.3,16.4],"RS":[44,20.8],"SI":[46.1,14.8],"BA":[43.9,17.7],"ME":[42.7,19.4],"MK":[41.6,21.7],"AL":[41.2,20.2],"GR":[39.1,21.9],"EE":[58.7,25],"LV":[56.9,24.6],"LT":[55.8,23.9],"FI":[63.3,25.7],"SE":[62,15],"NO":[64.6,11.5],"DK":[56,10],"IS":[65,-18.7],"RU":[61.5,105],"UA":[48.4,31.2],"BY":[53.5,28],"MD":[47.4,28.4],"TR":[39,35.2],"GE":[42.3,43.7],"AM":[40.3,44.9],"AZ":[40.1,47.6],"KZ":[48.2,66.9],"IL":[31,34.9],"PS":[31.9,35.2],"AE":[24.2,54.3],"SA":[24.6,46.7],"QA":[25.3,51.2],"KW":[29.3,47.5],"OM":[21.5,55.9],"BH":[26,50.6],"JO":[31.3,36.9],"LB":[33.9,35.9],"IQ":[33.2,43.7],"IR":[32.4,53.7],"EG":[26.8,30.8],"LY":[26.3,17.2],"TN":[33.9,9.6],"DZ":[28,3],"MA":[31.8,-6],"NG":[9.1,8.7],"GH":[7.9,-1.2],"KE":[0,37.9],"TZ":[-6.4,34.9],"UG":[1.4,32.4],"ET":[9.1,40.5],"ZA":[-30.6,22.9],"AO":[-12.5,17.9],"MZ":[-17.3,35.5],"ZM":[-13.1,27.8],"ZW":[-19,29.9],"MU":[-20.2,57.5],"CV":[16,-24],"SN":[14.5,-14.5],"CI":[7.6,-5.6],"CM":[5.7,12.3],"PK":[30.4,69.3],"IN":[21.1,78.4],"BD":[23.7,90.4],"LK":[7.9,80.7],"NP":[28.4,84.1],"BT":[27.5,90.4],"MM":[21.9,96],"TH":[15.9,101],"VN":[14.1,108.2],"KH":[12.7,105],"LA":[19.9,103.8],"MY":[4.2,102],"SG":[1.35,103.8],"ID":[-2.5,118],"PH":[12.9,121.8],"BN":[4.7,115],"TL":[-8.8,125.7],"CN":[35,104.2],"HK":[22.3,114.2],"TW":[23.7,120.9],"JP":[36.2,138.3],"KR":[36.5,127.9],"KP":[40.3,127.3],"MN":[46.9,103.8],"AU":[-25.3,133.8],"NZ":[-41.8,172.8],"PG":[-6.3,143.9],"FJ":[-17.7,178.1]};
+  function latLonToVec3(lat, lon, r) {
+    var theta = (90 - lat) * Math.PI / 180, phi = ((lon + 180) / 360) * 2 * Math.PI, st = Math.sin(theta);
+    return new THREE.Vector3(-Math.cos(phi) * st * r, Math.cos(theta) * r, Math.sin(phi) * st * r);
   }
+  var trafficSprite = makeDotSprite();
+  var points = [];
+  function placeMarker(d, colorHex) {
+    var lat = Number(d.lat) || 0, lon = Number(d.lon) || 0;
+    if (!lat && !lon) { var c = COUNTRY_COORDS[String(d.country || '').toUpperCase()]; if (c) { lat = c[0]; lon = c[1]; } }
+    var pos;
+    if (lat || lon) { pos = latLonToVec3(lat, lon, 1.02); }
+    else { var la = (Math.random() - 0.5) * Math.PI, lo = (Math.random() - 0.5) * 2 * Math.PI; pos = new THREE.Vector3(Math.cos(la) * Math.cos(lo), Math.sin(la), Math.cos(la) * Math.sin(lo)); }
+    var grp = new THREE.Group();
+    grp.position.copy(pos);
+    grp.add(new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 12), new THREE.MeshBasicMaterial({ color: colorHex })));
+    var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: trafficSprite, color: colorHex, transparent: true, opacity: 0.85, depthWrite: false }));
+    spr.scale.set(0.13, 0.13, 1);
+    grp.add(spr);
+    grp.userData.sprite = spr;
+    grp.userData.phase = Math.random() * Math.PI * 2;
+    globe.add(grp);
+    points.push(grp);
+    if (points.length > 80) { globe.remove(points.shift()); }
+  }
+  function parseEvent(e) { try { return JSON.parse(e.data); } catch (err) { return {}; } }
   try {
-    var es=new EventSource('/api/stream');
-    es.addEventListener('click', addPoint);
-    es.addEventListener('conversion', function(){ addPoint(); addPoint(); });
-  } catch(e){}
+    var es = new EventSource('/api/stream');
+    es.addEventListener('click', function(e) { placeMarker(parseEvent(e), 0xf59e0b); });
+    es.addEventListener('conversion', function(e) { placeMarker(parseEvent(e), 0x22c55e); });
+  } catch (e) {}
   function animate(){
     requestAnimationFrame(animate);
     if(!dragging) ry+=0.001;
     globe.rotation.x=rx; globe.rotation.y=ry;
+    var pulseT = Date.now() * 0.004;
+    for (var pi = 0; pi < points.length; pi++) { var sp = points[pi].userData.sprite; if (sp) { var ss = 0.12 + 0.035 * (0.5 + 0.5 * Math.sin(pulseT + points[pi].userData.phase)); sp.scale.set(ss, ss, 1); } }
     renderer.render(scene, camera);
   }
   animate();
