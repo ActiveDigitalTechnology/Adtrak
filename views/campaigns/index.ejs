@@ -78,7 +78,7 @@
 
 <div style="margin-top:24px;text-align:center;border-top:1px solid var(--border);padding-top:16px">
   <h2 style="margin-bottom:12px">Global Traffic Globe</h2>
-  <canvas id="globe" width="500" height="500" style="max-width:100%;cursor:grab;display:block;margin:0 auto;border-radius:50%;background:transparent"></canvas>
+  <canvas id="globe" width="500" height="500" style="max-width:100%;cursor:grab;display:block;margin:0 auto;border-radius:16px;background:radial-gradient(circle at 50% 38%, #0c4a6e 0%, #082f49 45%, #020617 78%)"></canvas>
   <p class="muted" style="margin-top:8px;font-size:12px">Drag to rotate · Live traffic points appear as they arrive</p>
   <div id="globe-fallback" style="display:none;color:#f87171;margin-top:8px">WebGL not available</div>
   <div id="globe-status" style="color:#f87171;margin-top:6px;font-size:12px"></div>
@@ -99,17 +99,66 @@
   renderer.setSize(w, h);
   renderer.setClearColor(0x000000, 0);
   var statusEl = document.getElementById('globe-status');
-  var texLoader = new THREE.TextureLoader();
-  var earthTex = texLoader.load('/img/earth.jpg', function(t){ sphere.material.needsUpdate = true; }, undefined, function(err){ console.error('texture load failed', err); if (statusEl) statusEl.textContent = 'Globe texture failed to load — showing fallback material'; sphere.material.color.setHex(0x22c55e); sphere.material.map = null; sphere.material.needsUpdate = true; });
-  earthTex.encoding = THREE.sRGBEncoding;
-  var sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 64), new THREE.MeshPhongMaterial({ map: earthTex, color: 0xffffff, shininess: 25 }));
   var globe = new THREE.Group();
   scene.add(globe);
-  globe.add(sphere);
-  var light = new THREE.DirectionalLight(0xffffff, 1.0);
-  light.position.set(5,3,5);
-  scene.add(light);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+  function makeDotSprite() {
+    var c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    var g = c.getContext('2d');
+    var grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.35, 'rgba(255,255,255,0.8)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  }
+  function buildDottedEarth(img) {
+    var W = 1024, H = 512;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, W, H);
+    var data = ctx.getImageData(0, 0, W, H).data;
+    var positions = [], colors = [];
+    var N = 20000, golden = Math.PI * (3 - Math.sqrt(5));
+    var cCyan = new THREE.Color(0x67e8f9), cWhite = new THREE.Color(0xffffff), tmp = new THREE.Color();
+    for (var i = 0; i < N; i++) {
+      var y = 1 - (i / (N - 1)) * 2;
+      var rc = Math.sqrt(Math.max(0, 1 - y * y));
+      var th = golden * i;
+      var x = Math.cos(th) * rc, z = Math.sin(th) * rc;
+      var u = Math.atan2(z, -x) / (2 * Math.PI); if (u < 0) u += 1;
+      var v = Math.acos(Math.max(-1, Math.min(1, y))) / Math.PI;
+      var px = Math.floor(u * W) % W, py = Math.min(H - 1, Math.max(0, Math.floor(v * H)));
+      var idx = (py * W + px) * 4;
+      var r = data[idx], b = data[idx + 2];
+      if (b > r + 18) continue; // ocean pixel -> no dot
+      positions.push(x, y, z);
+      tmp.copy(cCyan).lerp(cWhite, Math.random() * 0.55);
+      colors.push(tmp.r, tmp.g, tmp.b);
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    var mat = new THREE.PointsMaterial({ size: 0.028, map: makeDotSprite(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, sizeAttenuation: true });
+    globe.add(new THREE.Points(geo, mat));
+  }
+  var earthImg = new Image();
+  earthImg.onload = function() { buildDottedEarth(earthImg); };
+  earthImg.onerror = function(err) { console.error('texture load failed', err); if (statusEl) statusEl.textContent = 'Globe texture failed to load — showing fallback material'; globe.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), new THREE.MeshBasicMaterial({ color: 0x22c55e }))); };
+  earthImg.src = '/img/earth.jpg';
+  var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeDotSprite(), color: 0x0e7490, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.scale.set(3.4, 3.4, 1);
+  scene.add(halo);
+  (function() {
+    var pos = [], n = 220;
+    for (var i = 0; i < n; i++) {
+      var rr = 1.3 + Math.random() * 0.7, t = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+      pos.push(rr * Math.sin(ph) * Math.cos(t), rr * Math.cos(ph), rr * Math.sin(ph) * Math.sin(t));
+    }
+    var g2 = new THREE.BufferGeometry();
+    g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    var m2 = new THREE.PointsMaterial({ size: 0.02, map: makeDotSprite(), color: 0x7dd3fc, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
+    scene.add(new THREE.Points(g2, m2));
+  })();
   var dragging=false, px=0, py=0, rx=0, ry=0;
   canvas.addEventListener('mousedown', function(e){ dragging=true; px=e.clientX; py=e.clientY; canvas.style.cursor='grabbing'; });
   window.addEventListener('mouseup', function(){ dragging=false; canvas.style.cursor='grab'; });
