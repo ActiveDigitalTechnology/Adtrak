@@ -18,7 +18,7 @@
       <td class="actions">
         <% if (user.role === 'admin') { %>
           <a class="btn btn-sm" href="/campaigns/<%= c.id %>/edit">Edit</a>
-          <form method="post" action="/campaigns/<%= c.id %>/clone" style="display:inline"><button class="btn btn-sm" style="background:#0d6efd;color:#fff;border-color:#0d6efd">Clone</button></form>
+          <form method="post" action="/campaigns/<%= c.id %>/clone" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm" style="background:#0d6efd;color:#fff;border-color:#0d6efd">Clone</button></form>
           <form method="post" action="/campaigns/<%= c.id %>/delete" style="display:inline" onsubmit="return confirm('Delete this campaign?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-danger">Delete</button></form>
         <% } %>
       </td>
@@ -98,7 +98,8 @@
   renderer.setSize(w, h);
   renderer.setClearColor(0x020617, 1);
   var texLoader = new THREE.TextureLoader();
-  var earthTex = texLoader.load('https://threejs.org/examples/textures/land_ocean_ice_cloud_2048.jpg');
+  texLoader.crossOrigin = 'anonymous';
+  var earthTex = texLoader.load('https://threejs.org/examples/textures/land_ocean_ice_cloud_2048.jpg', function(t){ sphere.material.needsUpdate = true; }, undefined, function(err){ console.error('texture load failed', err); sphere.material.color.setHex(0x22c55e); sphere.material.map = null; sphere.material.needsUpdate = true; });
   var sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 64), new THREE.MeshPhongMaterial({ map: earthTex, color: 0xffffff, shininess: 25 }));
   scene.add(sphere);
   var wire = new THREE.Mesh(new THREE.SphereGeometry(1.002, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfbbf24, wireframe: true, opacity: 0.25, transparent: true }));
