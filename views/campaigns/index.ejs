@@ -82,5 +82,68 @@
   });
 })();
 
+
+<div class="card" style="margin-top:32px;padding:20px;text-align:center">
+  <h2 style="margin-bottom:12px">Global Traffic Globe</h2>
+  <canvas id="globe" width="420" height="420" style="max-width:100%;cursor:grab"></canvas>
+  <p class="muted" style="margin-top:8px;font-size:12px">Drag to rotate · Live traffic points appear as they arrive</p>
+</div>
+<script>
+(function() {
+  if (typeof THREE === 'undefined') return;
+  const canvas = document.getElementById('globe');
+  const w = canvas.width, h = canvas.height;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, w/h, 0.1, 1000);
+  camera.position.z = 2.6;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setSize(w, h);
+  const geometry = new THREE.SphereGeometry(1, 64, 64);
+  const material = new THREE.MeshPhongMaterial({ color: 0x1e3a8a, emissive: 0x0a1a3a, shininess: 30, wireframe: false });
+  const sphere = new THREE.Mesh(geometry, material);
+  scene.add(sphere);
+  // wireframe overlay
+  const wire = new THREE.Mesh(new THREE.SphereGeometry(1.001, 32, 32), new THREE.MeshBasicMaterial({ color: 0xc5a253, wireframe: true, opacity: 0.15, transparent: true }));
+  scene.add(wire);
+  const light = new THREE.DirectionalLight(0xffffff, 1.2);
+  light.position.set(5,3,5);
+  scene.add(light);
+  scene.add(new THREE.AmbientLight(0x404040, 0.6));
+  let dragging = false, px = 0, py = 0, rx = 0, ry = 0;
+  canvas.addEventListener('mousedown', e => { dragging = true; px = e.clientX; py = e.clientY; canvas.style.cursor='grabbing'; });
+  window.addEventListener('mouseup', () => { dragging = false; canvas.style.cursor='grab'; });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    ry += (e.clientX - px) * 0.005;
+    rx += (e.clientY - py) * 0.005;
+    px = e.clientX; py = e.clientY;
+  });
+  const points = [];
+  function addPoint() {
+    const g = new THREE.SphereGeometry(0.02, 8, 8);
+    const m = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+    const p = new THREE.Mesh(g, m);
+    const lat = (Math.random()-0.5)*Math.PI;
+    const lon = (Math.random()-0.5)*2*Math.PI;
+    p.position.set(Math.cos(lat)*Math.cos(lon), Math.sin(lat), Math.cos(lat)*Math.sin(lon));
+    scene.add(p);
+    points.push(p);
+    if (points.length > 60) { scene.remove(points.shift()); }
+  }
+  const es = new EventSource('/api/stream');
+  es.addEventListener('click', () => addPoint());
+  es.addEventListener('conversion', () => { addPoint(); addPoint(); });
+  function animate() {
+    requestAnimationFrame(animate);
+    if (!dragging) ry += 0.002;
+    sphere.rotation.x = rx; sphere.rotation.y = ry;
+    wire.rotation.x = rx; wire.rotation.y = ry;
+    points.forEach(p => { p.rotation.x = rx; p.rotation.y = ry; });
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+
 <%- include('../partials/foot') %>
 
